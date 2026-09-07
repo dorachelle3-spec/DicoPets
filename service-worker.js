@@ -1,4 +1,4 @@
-const CACHE='dicopets-v20260825-horse-tools';
+const CACHE='dicopets-v20260907-warm-modern';
 const CORE=['./','./index.html','./mobile-fixes.css','./icon-dicopets-v20260825-horse-tools.png','./icon-dicopets-v20260825-horse-tools.png','./icon-dicopets-v20260825-horse-tools.png','./favicon.ico'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

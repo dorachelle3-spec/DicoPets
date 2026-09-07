@@ -12,7 +12,7 @@
   document.querySelectorAll('a[href^="credits.html"]').forEach(link => link.href = 'credits.html?v=20260810-global');
   if (!document.querySelector('script[src^="signup-reminder.js"]')) {
     const reminder = document.createElement('script');
-    reminder.src = 'signup-reminder.js?v=20260810-popup';
+    reminder.src = 'signup-reminder.js?v=20260907-warm';
     document.body.append(reminder);
   }
   setTimeout(() => {

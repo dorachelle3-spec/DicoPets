@@ -12,11 +12,11 @@
   const english = () => document.documentElement.lang.toLowerCase().startsWith('en');
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-    .signup-reminder{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:20px;background:#102d24b8;backdrop-filter:blur(3px)}
-    .signup-reminder.open{display:flex}.signup-reminder-card{position:relative;width:min(470px,100%);padding:32px;border:1px solid #d8dfd6;border-radius:20px;background:#fffdf8;color:#18352c;text-align:center;box-shadow:0 25px 70px #071b1580}
-    .signup-reminder-icon{font-size:42px}.signup-reminder h2{margin:8px 0;font:700 34px/1.1 Georgia,serif}.signup-reminder p{margin:9px 0;color:#5e7168}.signup-reminder .secure{color:#8b652e;font-weight:900}
-    .signup-reminder-action{display:inline-flex;margin-top:12px;padding:14px 20px;border:0;border-radius:12px;background:#173b30;color:#fff;font:900 16px Arial,sans-serif;cursor:pointer}.signup-reminder-action:hover{background:#b88a44}
-    .signup-reminder-close{position:absolute;right:13px;top:12px;border:0!important;background:#e9efe9!important;color:#173b30!important;border-radius:9px!important;padding:7px 10px!important;font:900 15px Arial,sans-serif!important;cursor:pointer}
+    .signup-reminder{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:20px;background:#3d291b8c;backdrop-filter:blur(4px)}
+    .signup-reminder.open{display:flex}.signup-reminder-card{position:relative;width:min(470px,100%);padding:32px;border:1px solid #d9bc89;border-radius:22px;background:#fffaf1;color:#3d291b;text-align:center;box-shadow:0 25px 70px #3d291b45}
+    .signup-reminder-icon{font-size:42px}.signup-reminder h2{margin:8px 0;font:700 34px/1.1 Georgia,serif}.signup-reminder p{margin:9px 0;color:#725d49}.signup-reminder .secure{color:#6f4214;font-weight:900}
+    .signup-reminder-action{display:inline-flex;margin-top:12px;padding:14px 20px;border:0;border-radius:12px;background:linear-gradient(135deg,#9b651f,#6f4214);color:#fffdf8;font:900 16px Arial,sans-serif;cursor:pointer;box-shadow:0 10px 22px #5c3a1e30}.signup-reminder-action:hover{background:linear-gradient(135deg,#875318,#5f3810)}
+    .signup-reminder-close{position:absolute;right:13px;top:12px;border:1px solid #d9bc89!important;background:#f1dfbd!important;color:#5c3a1e!important;border-radius:9px!important;padding:7px 10px!important;font:900 15px Arial,sans-serif!important;cursor:pointer}
   </style>`);
   document.body.insertAdjacentHTML('beforeend', `<aside id="dicopetsSignupReminder" class="signup-reminder" role="dialog" aria-modal="true" aria-labelledby="signupReminderTitle">
     <div class="signup-reminder-card"><button class="signup-reminder-close" type="button" aria-label="Fermer">×</button><div class="signup-reminder-icon" aria-hidden="true">🐾</div><h2 id="signupReminderTitle">Rejoins DicoPets</h2><p class="signup-copy">Crée ton compte pour retrouver ton espace membre dans tous les univers.</p><p class="secure">C’est entièrement sécurisé</p><button class="signup-reminder-action" type="button">Clique ici pour créer ton compte</button></div>
