@@ -1,11 +1,13 @@
 /* DicoPets reste volontairement en mode clair pour une lecture fiable sur tous les appareils. */
 (() => {
   'use strict';
+  const requestedLanguage=new URLSearchParams(location.search).get('lang');
+  if(['fr','en'].includes(requestedLanguage)){localStorage.setItem('dicopetsLanguage',requestedLanguage);localStorage.setItem('dicochevalLanguage',requestedLanguage)}
   try { localStorage.removeItem('dicopetsThemePreference'); } catch (_) {}
   const apply = () => {
     document.documentElement.dataset.theme = 'light';
     document.documentElement.style.colorScheme = 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#173b30');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#9b651f');
     document.querySelectorAll('.member-theme').forEach(node => node.remove());
     /* Sécurité de lisibilité : aucune zone claire ne garde une ancienne couleur
        pâle héritée d'un ancien thème. Les boutons clairs restent traités séparément. */
@@ -35,6 +37,7 @@ html[data-theme="light"] :is(.modal-box,.owner-box,.account-box,.auth-box,.comme
 `;document.head.appendChild(style);
     }
   };
+  const locale=document.createElement('script');locale.src=new URL('audit-locale.js?v=20260907-fixes',document.currentScript.src).href;document.head.appendChild(locale);
   apply();
   document.addEventListener('DOMContentLoaded', apply);
   window.DicoPetsTheme = { set: apply, getPreference: () => 'light', getTheme: () => 'light' };

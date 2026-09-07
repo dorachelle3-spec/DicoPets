@@ -1,8 +1,8 @@
 /* Sélecteur de langue commun aux pages dédiées. */
 (()=>{
-  const en=localStorage.getItem('dicochevalLanguage')==='en';
+  const en=(localStorage.getItem('dicopetsLanguage')||localStorage.getItem('dicochevalLanguage'))==='en';
   const top=document.querySelector('.top');if(!top)return;
-  const select=document.createElement('select');select.className='page-language';select.innerHTML='<option value="fr">Français</option><option value="en">English</option>';select.value=en?'en':'fr';top.append(select);select.onchange=()=>{localStorage.setItem('dicochevalLanguage',select.value);localStorage.setItem('dicochevalLocale',select.value==='en'?'en-US':'fr-FR');location.reload()};
+  const select=document.createElement('select');select.className='page-language';select.innerHTML='<option value="fr">Français</option><option value="en">English</option>';select.value=en?'en':'fr';top.append(select);select.onchange=()=>{localStorage.setItem('dicochevalLanguage',select.value);localStorage.setItem('dicopetsLanguage',select.value);localStorage.setItem('dicochevalLocale',select.value==='en'?'en-US':'fr-FR');location.reload()};
   document.head.insertAdjacentHTML('beforeend','<style>.page-language{margin-left:auto;background:#fff;color:#193229;border:0;border-radius:16px;padding:8px 10px;font-weight:bold}.top>a{margin-left:12px}</style>');
   if(!en)return;document.documentElement.lang='en-US';
   const file=location.pathname.split('/').pop();

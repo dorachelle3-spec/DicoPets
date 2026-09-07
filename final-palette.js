@@ -194,6 +194,19 @@
     .brand { color: var(--dp-brown) !important; text-decoration-color: var(--dp-gold) !important; }
     .brand b, .brand strong, .brand span { color: var(--dp-gold) !important; }
 
+    body[data-site-page="index.html"] .hero, body[data-site-page="dicochien.html"] .hero, body[data-site-page="dicochat.html"] .hero {
+      background:linear-gradient(90deg,rgba(60,36,18,.94),rgba(112,73,30,.65)),var(--universe-photo) center/cover no-repeat!important;
+    }
+    body[data-site-page="index.html"]{--universe-photo:url("assets/hero-dicocheval.png")}
+    body[data-site-page="dicochien.html"]{--universe-photo:url("assets/dicopets-chien.jpg")}
+    body[data-site-page="dicochat.html"]{--universe-photo:url("assets/dicopets-chat.jpg")}
+    body[data-album-universe] .hero,.page-hero {background:linear-gradient(110deg,#5b391d,#795126)!important}
+    .sheet,.sheet :is(h1,h2,h3,h4,p,li,label,small,strong,span){color:var(--dp-ink)!important}
+    .sheet{background:var(--dp-cream)!important}
+    .sheet :is(.tag,.badge,.pill),.breed-door-icon,.race-return{background:var(--dp-sand)!important;color:var(--dp-ink)!important}
+    [hidden]{display:none!important}
+    .dp-inline-loading .dp-inline-loader-label{color:inherit!important}
+    button.dp-inline-loading{color:#fffdf8!important}
     body.dicocheval-page .hero {
       background: linear-gradient(90deg, rgba(69,43,23,.92), rgba(130,87,35,.48)), url("assets/hero-dicocheval.png") right center / cover no-repeat !important;
       position: relative;
@@ -223,6 +236,7 @@
 
   const markPage = () => {
     const file = location.pathname.split('/').pop().toLowerCase();
+    if(document.body)document.body.dataset.sitePage=file||'index.html';
     if (file === 'dicocheval.html' || document.title.toLowerCase().includes('dicocheval')) document.body?.classList.add('dicocheval-page');
   };
   markPage();

@@ -22,6 +22,7 @@
       : requestedUniverse === 'dog' || dogPages.has(pageName)
         ? 'dog'
         : 'pets';
+  const loadingLabel = () => (localStorage.getItem('dicopetsLanguage') === 'en' || document.documentElement.lang.startsWith('en')) ? 'Loading…' : 'Chargement…';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const style = document.createElement('style');
@@ -50,8 +51,10 @@
   overlay.innerHTML = '<div class="dp-page-loader-card"><div class="dp-page-loader-animation" aria-hidden="true"></div><span class="dp-page-loader-label">Chargement…</span></div>';
   document.documentElement.appendChild(overlay);
 
+  overlay.querySelector('.dp-page-loader-label').textContent = loadingLabel();
   let libraryPromise;
-  const animations = new WeakMap();
+  const animations = new Map();
+  const release = () => { for (const [host, animation] of animations) if (!host.isConnected) { animation.destroy(); animations.delete(host); } };
   const ensureLibrary = () => {
     if (window.lottie) return Promise.resolve(window.lottie);
     if (libraryPromise) return libraryPromise;
@@ -76,6 +79,7 @@
   const mountAnimation = host => {
     if (!host || animations.has(host)) return Promise.resolve(animations.get(host));
     return ensureLibrary().then(api => new Promise(resolve => {
+      if (!host.isConnected) { resolve(null); return; }
       const animation = api.loadAnimation({
         container: host,
         renderer: 'svg',
@@ -107,13 +111,13 @@
     const remaining = Math.max(0, 650 - (performance.now() - startedAt));
     setTimeout(() => {
       overlay.classList.add('is-finished');
-      setTimeout(() => overlay.remove(), 320);
+      setTimeout(() => { overlay.remove(); release(); }, 320);
     }, remaining);
   };
   Promise.allSettled([pageReady, mountAnimation(overlay.querySelector('.dp-page-loader-animation'))]).then(finishOverlay);
   setTimeout(finishOverlay, 7000);
 
-  const loadingPattern = /^(chargement|loading|enregistrement|saving|publication|posting|envoi en cours|uploading)(\b|…|\.\.\.)/i;
+  const loadingPattern = /^(chargement|loading|enregistrement|saving|publication|posting|envoi en cours|uploading|preparation|preparing|recherche en cours|searching)(\b|…|\.\.\.)/i;
   const normalise = value => String(value || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const candidates = 'p,span,button,.empty,.info,.status,.member-status,[data-loading]';
 
@@ -150,6 +154,7 @@
   const startInlineLoaders = () => {
     scan(document.body);
     const observer = new MutationObserver(records => {
+      release();
       records.forEach(record => {
         if (record.type === 'characterData') scan(record.target.parentElement);
         record.addedNodes.forEach(node => {
@@ -165,7 +170,7 @@
 
   window.DicoPetsLoader = {
     universe,
-    show(element, label = 'Chargement…') {
+    show(element, label = loadingLabel()) {
       if (!element) return;
       element.textContent = label;
       enhanceLoadingElement(element);
