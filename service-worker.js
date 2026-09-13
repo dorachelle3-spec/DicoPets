@@ -1,4 +1,4 @@
-const CACHE='dicopets-v20260907-audit-fixes';
+const CACHE='dicopets-v20260913-audit-fixes2';
 const CORE=['./','./index.html','./mobile-fixes.css','./lottie-loaders.js','./audit-locale.js','./assets/lottie/horse-walk.json','./assets/lottie/loading-cat.json','./assets/lottie/paws.json','./assets/lottie/moody-dog.json','./icon-dicopets-v2.png','./favicon.ico'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

@@ -37,7 +37,7 @@ html[data-theme="light"] :is(.modal-box,.owner-box,.account-box,.auth-box,.comme
 `;document.head.appendChild(style);
     }
   };
-  const locale=document.createElement('script');locale.src=new URL('audit-locale.js?v=20260907-fixes',document.currentScript.src).href;document.head.appendChild(locale);
+  const locale=document.createElement('script');locale.src=new URL('audit-locale.js?v=20260913-fixes2',document.currentScript.src).href;document.head.appendChild(locale);
   apply();
   document.addEventListener('DOMContentLoaded', apply);
   window.DicoPetsTheme = { set: apply, getPreference: () => 'light', getTheme: () => 'light' };
