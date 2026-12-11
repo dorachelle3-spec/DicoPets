@@ -29,9 +29,9 @@
       return;
     }
     const owner=await isOwner();
-    const shown=expanded?articles:articles.slice(0,2);
-    list.innerHTML=shown.map(article=>`<article class="news-card" data-article-id="${article.id}">${article.image_url?`<img src="${esc(article.image_url)}" alt="">`:''}<div class="news-copy"><p class="news-date">${english()?'Published':'Publié le'} ${dateText(article.publie_le)}</p><h3>${esc(article.titre)}</h3><p>${esc(article.contenu.length>280?article.contenu.slice(0,280).trim()+'…':article.contenu)}</p><div class="news-actions"><a class="button button-small" href="article.html?id=${article.id}">${english()?'Read more':'Voir plus'}</a>${owner?`<button type="button" class="button button-ghost" data-edit="${article.id}">${english()?'Edit':'Modifier'}</button><button type="button" class="button button-danger" data-delete="${article.id}" data-image="${esc(article.image_url||'')}">${english()?'Delete':'Supprimer'}</button>`:''}</div></div></article>`).join('');
-    $('newsToggle').hidden=articles.length<=2;
+    const shown=expanded?articles:articles.slice(0,1);
+    list.innerHTML=shown.map(article=>`<article class="news-card" data-article-id="${article.id}">${article.image_url?`<img src="${esc(article.image_url)}" alt="">`:''}<div class="news-copy"><p class="news-date">${english()?'Published':'Publié le'} ${dateText(article.publie_le)}</p><h3>${esc(article.titre)}</h3><p>${esc(article.contenu.length>160?article.contenu.slice(0,160).trim()+'…':article.contenu)}</p><div class="news-actions"><a class="button button-small" href="article.html?id=${article.id}">${english()?'Read more':'Voir plus'}</a>${owner?`<button type="button" class="button button-ghost" data-edit="${article.id}">${english()?'Edit':'Modifier'}</button><button type="button" class="button button-danger" data-delete="${article.id}" data-image="${esc(article.image_url||'')}">${english()?'Delete':'Supprimer'}</button>`:''}</div></div></article>`).join('');
+    $('newsToggle').hidden=articles.length<=1;
     $('newsToggle').textContent=expanded?(english()?'Show fewer news':'Voir moins d’actualités'):(english()?'View all news':'Voir toutes les actualités');
     list.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>openOwnerEditor(articles.find(a=>a.id===button.dataset.edit)));
     list.querySelectorAll('[data-delete]').forEach(button=>button.onclick=()=>deleteArticle(button));

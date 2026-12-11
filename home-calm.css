@@ -1,0 +1,87 @@
+/* Accueil : une lecture plus calme, sans changer les autres univers. */
+body[data-site-page="index.html"]::before{display:none!important}
+body[data-site-page="index.html"] main .modern-reveal{opacity:1!important;transform:none!important;transition:none!important}
+body[data-site-page="index.html"] main :is(.world-card,.news-card):hover{transform:none!important;box-shadow:0 8px 22px rgba(80,54,27,.07)!important}
+body[data-site-page="index.html"] main .button{box-shadow:none!important}
+
+body[data-site-page="index.html"] .hero{
+  background:linear-gradient(90deg,#f8f0e3 0%,#f8f0e3 38%,rgba(248,240,227,.84) 62%,rgba(248,240,227,.26) 100%),url("assets/hero-dicocheval.png") right center/cover no-repeat!important;
+  border-bottom:1px solid #e7d7bd!important;
+}
+body[data-site-page="index.html"] .hero::after{display:none}
+body[data-site-page="index.html"] .hero .wrap{padding-top:68px;padding-bottom:74px}
+body[data-site-page="index.html"] .hero :is(h1,p){color:#49301e!important}
+body[data-site-page="index.html"] .hero .eyebrow{color:#875b25!important;letter-spacing:.1em}
+body[data-site-page="index.html"] .hero h1{max-width:610px;font-size:clamp(42px,5vw,66px);line-height:1.07;margin-bottom:16px}
+body[data-site-page="index.html"] .hero-lead{max-width:500px;margin-bottom:24px;font-size:17px;line-height:1.55}
+
+body[data-site-page="index.html"] .dicopets-search{padding:30px 0 0!important;background:transparent!important}
+body[data-site-page="index.html"] .dicopets-search-box{
+  grid-template-columns:minmax(0,1fr) minmax(260px,1.15fr);
+  gap:24px;
+  padding:20px 24px;
+  border-color:#e5d5bc;
+  border-radius:18px;
+  box-shadow:none;
+}
+body[data-site-page="index.html"] .dicopets-search h2{font-size:23px;line-height:1.25}
+body[data-site-page="index.html"] .dicopets-search p{font-size:14px}
+
+body[data-site-page="index.html"] .intro{padding:58px 0 62px}
+body[data-site-page="index.html"] .section-heading{display:block;margin-bottom:24px}
+body[data-site-page="index.html"] .section-heading h2{font-size:clamp(32px,4vw,46px);line-height:1.15}
+body[data-site-page="index.html"] .world-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+body[data-site-page="index.html"] .world-card{min-height:0;border-radius:18px;box-shadow:0 8px 22px rgba(80,54,27,.07)}
+body[data-site-page="index.html"] .world-photo{height:168px;background:#eadfcd}
+body[data-site-page="index.html"] .world-copy{padding:20px 22px 22px}
+body[data-site-page="index.html"] .world-copy h3{font-size:27px;margin-bottom:3px}
+body[data-site-page="index.html"] .world-copy p{font-size:14px;line-height:1.5;margin-bottom:18px}
+body[data-site-page="index.html"] .world-copy .button{padding:9px 15px;font-size:13px}
+
+body[data-site-page="index.html"] .news-section{padding:52px 0 62px;margin-top:0;background:#f2e8d8!important;border-top:1px solid #e7d7bd}
+body[data-site-page="index.html"] .news-list{display:block;max-width:780px}
+body[data-site-page="index.html"] .news-card{border-radius:18px;box-shadow:none!important}
+body[data-site-page="index.html"] .news-card+.news-card{margin-top:16px}
+body[data-site-page="index.html"] .news-card>img{height:190px;object-fit:cover}
+body[data-site-page="index.html"] .news-copy{padding:23px 26px 18px}
+body[data-site-page="index.html"] .news-copy h3{font-size:clamp(24px,3vw,32px);line-height:1.2}
+body[data-site-page="index.html"] .news-copy p{line-height:1.55}
+body[data-site-page="index.html"] .news-footer{justify-content:flex-start;max-width:780px;margin-top:18px}
+body[data-site-page="index.html"] .news-footer .button{font-size:13px;padding:9px 15px}
+body[data-site-page="index.html"] .home-comments-toggle{
+  display:block;
+  margin:0 26px 17px;
+  padding:7px 0;
+  border:0!important;
+  background:transparent!important;
+  color:#67431c!important;
+  font:700 13px Arial,sans-serif;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  box-shadow:none!important;
+  cursor:pointer;
+}
+body[data-site-page="index.html"] .official-comments[hidden]{display:none!important}
+body[data-site-page="index.html"] .article-social{padding:0 26px 17px}
+body[data-site-page="index.html"] footer #ownerButton{padding:0;border:0!important;background:transparent!important;color:#fffaf1!important;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important;font:inherit;cursor:pointer}
+
+@media(max-width:850px){
+  body[data-site-page="index.html"] .world-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body[data-site-page="index.html"] .world-card:first-child{grid-column:auto}
+  body[data-site-page="index.html"] .world-photo{height:140px}
+  body[data-site-page="index.html"] .world-copy{padding:17px}
+  body[data-site-page="index.html"] .world-copy h3{font-size:23px}
+}
+@media(max-width:650px){
+  body[data-site-page="index.html"] .hero{background:linear-gradient(90deg,rgba(248,240,227,.97),rgba(248,240,227,.83)),url("assets/hero-dicocheval.png") right center/cover no-repeat!important}
+  body[data-site-page="index.html"] .hero .wrap{padding-top:52px;padding-bottom:55px}
+  body[data-site-page="index.html"] .hero h1{font-size:clamp(38px,10vw,50px)!important}
+  body[data-site-page="index.html"] .dicopets-search{padding-top:22px!important}
+  body[data-site-page="index.html"] .dicopets-search-box{grid-template-columns:1fr;gap:13px;padding:19px}
+  body[data-site-page="index.html"] .intro{padding:46px 0 50px}
+  body[data-site-page="index.html"] .world-grid{grid-template-columns:1fr;gap:14px}
+  body[data-site-page="index.html"] .world-photo{height:155px}
+  body[data-site-page="index.html"] .world-card{min-height:0}
+  body[data-site-page="index.html"] .news-section{padding:44px 0 50px}
+  body[data-site-page="index.html"] .news-card>img{height:160px}
+}

@@ -18,7 +18,7 @@
     @media(max-width:850px){.world-grid{grid-template-columns:1fr 1fr}.world-card:first-child{grid-column:1/-1}.section-heading{grid-template-columns:1fr}.promise-grid{grid-template-columns:1fr}.hero{background-position:62% center}}
     @media(max-width:620px){.wrap{width:min(100% - 28px,1160px)}.topbar .wrap{padding:12px 0;align-items:flex-start}.brand{font-size:26px}.top-actions{justify-content:flex-end}.top-actions a{display:none}.nav .wrap{justify-content:flex-start;overflow:auto}.hero .wrap{padding-top:76px;padding-bottom:82px}.hero h1{font-size:48px}.world-grid,.news-list{grid-template-columns:1fr}.world-card:first-child{grid-column:auto}.world-card{min-height:390px}.section-heading h2{font-size:39px}.footer-row{align-items:flex-start;flex-direction:column}}
   </style>
-  <style>.language,.language option{background:#fff!important;color:#173b30!important}.credits-hero-button{padding:13px 20px!important;font-size:15px!important;border-width:2px!important;box-shadow:0 0 0 0 #e7c47f66,0 8px 18px #0d291f38!important;animation:creditHint 3.2s ease-in-out infinite}@keyframes creditHint{0%,70%,100%{box-shadow:0 0 0 0 #e7c47f55,0 8px 18px #0d291f38}82%{box-shadow:0 0 0 7px #e7c47f00,0 10px 22px #0d291f45}}@media(prefers-reduced-motion:reduce){.credits-hero-button{animation:none}}</style>
+  <style>.language,.language option{background:#fff!important;color:#173b30!important}</style>
 <script src="theme.js?v=20260913-fixes2"></script><script src="lottie-loaders.js?v=20260907-audit-fixes"></script></head>
 <body>
   <header class="topbar">
@@ -36,42 +36,40 @@
   <main>
     <section class="hero" id="accueil">
       <div class="wrap">
-        <p class="eyebrow" data-fr="Comprendre · apprendre · prendre soin" data-en="Understand · learn · care">Comprendre · apprendre · prendre soin</p>
-        <h1 data-fr="Tout un monde d’animaux à découvrir." data-en="A whole world of animals to discover.">Tout un monde d’animaux à découvrir.</h1>
-        <p class="hero-lead" data-fr="DicoPets rassemble des guides clairs et complets pour mieux connaître les animaux qui partagent nos vies." data-en="DicoPets brings together clear, complete guides to better understand the animals who share our lives.">DicoPets rassemble des guides clairs et complets pour mieux connaître les animaux qui partagent nos vies.</p>
-        <div class="hero-actions"><a class="button" href="#univers" data-fr="Choisir un univers ↓" data-en="Choose a world ↓">Choisir un univers ↓</a><a class="button credits-hero-button" href="credits.html?v=20260810-global" data-fr="Crédits photos →" data-en="Photo credits →">Crédits photos →</a></div>
+        <p class="eyebrow" data-fr="Bienvenue sur DicoPets" data-en="Welcome to DicoPets">Bienvenue sur DicoPets</p>
+        <h1 data-fr="Mieux connaître les animaux." data-en="Get to know animals better.">Mieux connaître les animaux.</h1>
+        <p class="hero-lead" data-fr="Explore les chevaux, les chiens et les chats à ton rythme." data-en="Explore horses, dogs and cats at your own pace.">Explore les chevaux, les chiens et les chats à ton rythme.</p>
+        <div class="hero-actions"><a class="button" href="#univers" data-fr="Explorer les univers ↓" data-en="Explore the worlds ↓">Explorer les univers ↓</a></div>
       </div>
     </section>
 
-    <section class="dicopets-search" aria-labelledby="dicopetsSearchTitle"><div class="wrap"><div class="dicopets-search-box"><div><p class="eyebrow" id="dicopetsSearchTitle" data-fr="Trouver rapidement" data-en="Find quickly">Trouver rapidement</p><h2 data-fr="Rechercher dans DicoPets" data-en="Search DicoPets">Rechercher dans DicoPets</h2><p data-fr="Une race, une rubrique ou le pseudo d’un membre." data-en="A breed, a topic or a member username.">Une race, une rubrique ou le pseudo d’un membre.</p></div><div class="dicopets-search-control"><label class="sr-only" for="dicopetsSearchInput">Rechercher</label><input id="dicopetsSearchInput" type="search" autocomplete="off" data-placeholder-fr="Ex. Maine Coon, soins, DicoPets…" data-placeholder-en="E.g. Maine Coon, care, DicoPets…" placeholder="Ex. Maine Coon, soins, DicoPets…"><div id="dicopetsSearchResults" class="dicopets-search-results" aria-live="polite"></div></div></div></div></section>
+    <section class="dicopets-search" aria-labelledby="dicopetsSearchTitle"><div class="wrap"><div class="dicopets-search-box"><div><h2 id="dicopetsSearchTitle" data-fr="Une recherche, tout DicoPets" data-en="One search, all of DicoPets">Une recherche, tout DicoPets</h2><p data-fr="Races, sujets et membres." data-en="Breeds, topics and members.">Races, sujets et membres.</p></div><div class="dicopets-search-control"><label class="sr-only" for="dicopetsSearchInput">Rechercher</label><input id="dicopetsSearchInput" type="search" autocomplete="off" data-placeholder-fr="Ex. Maine Coon, soins, DicoPets…" data-placeholder-en="E.g. Maine Coon, care, DicoPets…" placeholder="Ex. Maine Coon, soins, DicoPets…"><div id="dicopetsSearchResults" class="dicopets-search-results" aria-live="polite"></div></div></div></div></section>
 
     <section class="intro" id="univers">
       <div class="wrap">
-        <div class="section-heading"><h2 data-fr="Choisis ton univers" data-en="Choose your world">Choisis ton univers</h2><p data-fr="Les univers DicoCheval, DicoChien et DicoChat sont maintenant ouverts." data-en="DicoCheval, DicoChien and DicoChat are now open.">Les univers DicoCheval, DicoChien et DicoChat sont maintenant ouverts.</p></div>
+        <div class="section-heading"><h2 data-fr="Choisis ton univers" data-en="Choose your world">Choisis ton univers</h2></div>
         <div class="world-grid">
           <article class="world-card">
             <div class="world-photo"><img src="assets/preview-carte-races.png" alt="Cheval bai au galop"></div>
-            <div class="world-copy"><span class="tag" data-fr="Univers disponible" data-en="Available now">Univers disponible</span><h3>DicoCheval</h3><p data-fr="Races, disciplines, soins, équipement, anatomie, quiz et outils pour les passionnés de chevaux." data-en="Breeds, disciplines, care, equipment, anatomy, quizzes and tools for horse lovers.">Races, disciplines, soins, équipement, anatomie, quiz et outils pour les passionnés de chevaux.</p><a class="button" href="dicocheval.html" data-fr="Voir DicoCheval →" data-en="Open DicoCheval →">Voir DicoCheval →</a></div>
+            <div class="world-copy"><h3>DicoCheval</h3><p data-fr="Races, soins et vie équestre." data-en="Breeds, care and equestrian life.">Races, soins et vie équestre.</p><a class="button" href="dicocheval.html" data-fr="Découvrir →" data-en="Discover →">Découvrir →</a></div>
           </article>
-          <article class="world-card"><div class="world-photo"><img src="assets/dicopets-chien.jpg" alt="Cinq chiens assis dans un champ de fleurs"></div><div class="world-copy"><span class="tag" data-fr="Univers disponible" data-en="Available now">Univers disponible</span><h3>DicoChien</h3><p data-fr="Des races populaires et plus rares à comparer selon leur taille, leur poids, leur énergie, leurs besoins et leurs qualités." data-en="Compare popular and lesser-known breeds by height, weight, energy, daily needs and strengths.">Des races populaires et plus rares à comparer selon leur taille, leur poids, leur énergie, leurs besoins et leurs qualités.</p><a class="button" href="dicochien.html?v=20260811-owner-profile" data-fr="Voir DicoChien →" data-en="Open DicoChien →">Voir DicoChien →</a></div></article>
-          <article class="world-card"><div class="world-photo"><img src="assets/dicopets-chat.jpg" alt="Portrait d’un chat roux"></div><div class="world-copy"><span class="tag" data-fr="Univers disponible" data-en="Available now">Univers disponible</span><h3>DicoChat</h3><p data-fr="Races félines, santé, comportement, quiz, budget, noms et outils pour bien vivre avec un chat." data-en="Cat breeds, health, behaviour, quizzes, budgets, names and tools for living well with a cat.">Races félines, santé, comportement, quiz, budget, noms et outils pour bien vivre avec un chat.</p><a class="button" href="dicochat.html?v=20260811-launch" data-fr="Voir DicoChat →" data-en="Open DicoChat →">Voir DicoChat →</a></div></article>
+          <article class="world-card"><div class="world-photo"><img src="assets/dicopets-chien.jpg" alt="Cinq chiens assis dans un champ de fleurs"></div><div class="world-copy"><h3>DicoChien</h3><p data-fr="Races, besoins et vie avec un chien." data-en="Breeds, needs and life with a dog.">Races, besoins et vie avec un chien.</p><a class="button" href="dicochien.html?v=20260811-owner-profile" data-fr="Découvrir →" data-en="Discover →">Découvrir →</a></div></article>
+          <article class="world-card"><div class="world-photo"><img src="assets/dicopets-chat.jpg" alt="Portrait d’un chat roux"></div><div class="world-copy"><h3>DicoChat</h3><p data-fr="Races, comportement et vie avec un chat." data-en="Breeds, behaviour and life with a cat.">Races, comportement et vie avec un chat.</p><a class="button" href="dicochat.html?v=20260811-launch" data-fr="Découvrir →" data-en="Discover →">Découvrir →</a></div></article>
         </div>
       </div>
     </section>
 
     <section class="news-section" id="actualite">
       <div class="wrap">
-        <div class="section-heading"><h2 data-fr="Actualités DicoPets" data-en="DicoPets news">Actualités DicoPets</h2><p data-fr="Les nouvelles de toute la plateforme, publiées par sa créatrice." data-en="News from across the platform, published by its creator.">Les nouvelles de toute la plateforme, publiées par sa créatrice.</p></div>
+        <div class="section-heading"><h2 data-fr="À la une" data-en="Latest news">À la une</h2></div>
         <div class="news-list" id="newsList"><p class="empty">Chargement des actualités…</p></div>
-        <div class="news-footer"><button class="button" id="newsToggle" hidden>Voir toutes les actualités</button><button class="button button-ghost" id="ownerButton" data-fr="Espace propriétaire" data-en="Owner area">Espace propriétaire</button></div>
+        <div class="news-footer"><button class="button" id="newsToggle" hidden>Voir toutes les actualités</button></div>
       </div>
     </section>
 
-    <section class="promise"><div class="wrap"><div class="section-heading"><h2 data-fr="Un seul compte, plusieurs univers" data-en="One account, several worlds">Un seul compte, plusieurs univers</h2><p data-fr="Ton compte actuel DicoCheval devient ton compte DicoPets. Tu gardes le même accès et les mêmes informations." data-en="Your current DicoCheval account becomes your DicoPets account. You keep the same access and information.">Ton compte actuel DicoCheval devient ton compte DicoPets. Tu gardes le même accès et les mêmes informations.</p></div><div class="promise-grid"><article><h3 data-fr="Même connexion" data-en="Same sign-in">Même connexion</h3><p data-fr="Aucun nouveau compte à créer." data-en="No new account to create.">Aucun nouveau compte à créer.</p></article><article><h3 data-fr="Des guides spécialisés" data-en="Specialized guides">Des guides spécialisés</h3><p data-fr="Chaque animal possède son propre univers." data-en="Each animal has its own world.">Chaque animal possède son propre univers.</p></article><article><h3 data-fr="Une actualité commune" data-en="Shared news">Une actualité commune</h3><p data-fr="Toutes les nouveautés sont réunies ici." data-en="All updates are gathered here.">Toutes les nouveautés sont réunies ici.</p></article></div></div></section>
-
   </main>
 
-  <footer><div class="wrap footer-row"><strong>DicoPets</strong><span data-fr="Créé fièrement par Rachelle Do" data-en="Proudly created by Rachelle Do">Créé fièrement par Rachelle Do</span><a href="credits.html?v=20260810-global" data-fr="Crédits photos" data-en="Photo credits">Crédits photos</a></div></footer>
+  <footer><div class="wrap footer-row"><strong>DicoPets</strong><span data-fr="Créé fièrement par Rachelle Do" data-en="Proudly created by Rachelle Do">Créé fièrement par Rachelle Do</span><a href="credits.html?v=20260810-global" data-fr="Crédits photos" data-en="Photo credits">Crédits photos</a><button type="button" id="ownerButton" data-fr="Espace propriétaire" data-en="Owner area">Espace propriétaire</button></div></footer>
 
   <div class="modal" id="accountModal"><div class="modal-box"><button class="modal-close" id="accountClose" aria-label="Fermer">×</button><h2 data-fr="Mon compte DicoPets" data-en="My DicoPets account">Mon compte DicoPets</h2><div id="accountLoggedOut"><p id="accountInfo" class="status" data-fr="Utilise le même compte dans tous les univers DicoPets." data-en="Use the same account in every DicoPets world.">Utilise le même compte dans tous les univers DicoPets.</p><label data-fr="Adresse courriel" data-en="Email address">Adresse courriel</label><input id="accountEmail" type="email" autocomplete="email"><div class="password-row"><div><label data-fr="Mot de passe" data-en="Password">Mot de passe</label><input id="accountPassword" type="password" autocomplete="current-password"></div><button id="passwordToggle" type="button">Afficher</button></div><div class="form-row"><button class="button" id="accountSignIn" type="button" data-fr="Se connecter" data-en="Sign in">Se connecter</button><button class="button button-ghost" id="accountSignUp" type="button" data-fr="Créer mon compte" data-en="Create account">Créer mon compte</button></div></div><div id="accountLoggedIn" hidden><p id="accountIdentity"></p><div class="form-row"><a class="button" href="#" id="openMemberFromAccount" data-fr="Ouvrir mon espace membre" data-en="Open my member area">Ouvrir mon espace membre</a><button class="button button-danger" id="accountSignOut" type="button" data-fr="Se déconnecter" data-en="Sign out">Se déconnecter</button></div></div></div></div>
 
@@ -80,16 +78,16 @@
   <script>
     (()=>{const select=document.getElementById('language');const saved=localStorage.getItem('dicopetsLanguage')||'fr';select.value=saved;function apply(){const en=select.value==='en';document.documentElement.lang=en?'en':'fr';document.querySelectorAll('[data-fr][data-en]').forEach(el=>el.textContent=el.dataset[en?'en':'fr']);localStorage.setItem('dicopetsLanguage',en?'en':'fr');window.dispatchEvent(new Event('dicopets-language-change'))}select.addEventListener('change',apply);apply()})();
   </script>
-  <script src="dicopets-news.js?v=20260809-home"></script>
-  <script src="dicopets-comments.js?v=20260825-threadfix"></script>
+  <script src="dicopets-news.js?v=20261211-calm"></script>
+  <script src="dicopets-comments.js?v=20261211-calm"></script>
   <script src="mention-suggestions.js?v=20260824"></script>
   <button id="topVisitorAccess" type="button" hidden aria-hidden="true"></button>
   <script src="favorites.js?v=20260823-favorites"></script>
   <script src="member-profile.js?v=20260907-audit-fixes"></script>
   <script src="dicopets-search.js?v=20260907-audit-fixes"></script>
   <script>document.getElementById('openMemberFromAccount')?.addEventListener('click',event=>{event.preventDefault();document.getElementById('accountModal')?.classList.remove('open');document.getElementById('topVisitorAccess')?.click()});</script>
-  <script src="signup-reminder.js?v=20260810-popup"></script>
+  <script>if(new URLSearchParams(location.search).get('createAccount')==='1')document.getElementById('accountButton')?.click();</script>
   <script src="pwa.js?v=20260811"></script>
-<script src="touch-fix.js?v=20260823-native"></script><script src="modern-ui.js?v=20260825-modern2"></script><script src="final-palette.js?v=20260907-audit-fixes"></script>
+<script src="touch-fix.js?v=20260823-native"></script><script src="modern-ui.js?v=20260825-modern2"></script><script src="final-palette.js?v=20260907-audit-fixes"></script><link rel="stylesheet" href="home-calm.css?v=20261211">
 </body>
 </html>

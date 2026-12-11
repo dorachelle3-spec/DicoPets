@@ -36,7 +36,12 @@
   }
   async function mount(card){
     if(card.querySelector('.official-comments'))return;const articleId=card.dataset.articleId;if(!articleId)return;
-    const box=document.createElement('section');box.className='official-comments';box.innerHTML='<h4>Commentaires</h4><div class="comment-list"><p class="comment-info">Chargement…</p></div><div class="comment-entry"></div>';card.append(box);
+    let reveal=card.querySelector('.home-comments-toggle');
+    if(!reveal){reveal=document.createElement('button');reveal.type='button';reveal.className='home-comments-toggle';card.append(reveal)}
+    reveal.textContent=en()?'Show comments':'Voir les commentaires';
+    reveal.setAttribute('aria-expanded','false');
+    const box=document.createElement('section');box.className='official-comments';box.hidden=true;box.innerHTML='<h4>Commentaires</h4><div class="comment-list"><p class="comment-info">Chargement…</p></div><div class="comment-entry"></div>';card.append(box);
+    reveal.onclick=()=>{box.hidden=!box.hidden;reveal.setAttribute('aria-expanded',String(!box.hidden));reveal.textContent=box.hidden?(en()?'Show comments':'Voir les commentaires'):(en()?'Hide comments':'Masquer les commentaires')};
     const list=box.querySelector('.comment-list'),entry=box.querySelector('.comment-entry');let expanded=false;
     async function load(){
       const user=await currentUser();const {data,error}=await db.from('commentaires').select('*').eq('actualite_id',articleId).order('cree_le',{ascending:true});if(error){list.innerHTML='<p class="comment-info">Les commentaires seront bientôt disponibles.</p>';return}
