@@ -12,7 +12,7 @@
     const metadata=user.user_metadata||{};
     await db.auth.updateUser({data:{favorite_breeds:favorites}});
     /* Cette écriture devient visible après l'exécution du fichier SQL fourni. */
-    await db.from('profils_publics').upsert({
+    const profile={
       id:user.id,
       pseudo:user.id==='f22161e4-7528-4fd2-9860-a18be084b1f6'?'DicoPets':(metadata.pseudo||'Visiteur'),
       avatar_url:metadata.avatar_url||'assets/avatar-0.png',
@@ -20,7 +20,10 @@
       badges:Array.isArray(metadata.badges)?metadata.badges:[],
       favorites,
       membre_depuis:user.created_at
-    },{onConflict:'id'});
+    };
+    const {error}=await db.from('profils_publics').upsert(profile,{onConflict:'id'});
+    /* La recherche reste fonctionnelle tant que la colonne favorites n’a pas encore été créée. */
+    if(error){delete profile.favorites;await db.from('profils_publics').upsert(profile,{onConflict:'id'})}
   }
   async function persist(next){
     const value=normalise(next);write(value);
@@ -40,10 +43,12 @@
     const next=read();next[universe]=(next[universe]||[]).filter(item=>item!==clean(name));await persist(next);
   }
   window.DicoPetsFavorites={read:()=>normalise(read()),list:universe=>normalise(read())[universe]||[],is:(universe,name)=>normalise(read())[universe]?.includes(clean(name))||false,toggle,remove,label:universe=>universes[universe]||'DicoPets'};
-  db?.auth.onAuthStateChange(async(event,session)=>{
+  db?.auth.onAuthStateChange((event,session)=>{
     if(!['INITIAL_SESSION','SIGNED_IN'].includes(event)||!session?.user)return;
-    const saved=normalise(session.user.user_metadata?.favorite_breeds||{}),local=normalise(read()),merged={};
-    Object.keys(universes).forEach(world=>merged[world]=[...new Set([...(saved[world]||[]),...(local[world]||[])])]);
-    write(merged);await sync(session.user,merged);window.dispatchEvent(new CustomEvent('dicopets-favorites-changed',{detail:merged}));
+    setTimeout(async () => {
+      const saved=normalise(session.user.user_metadata?.favorite_breeds||{}),local=normalise(read()),merged={};
+      Object.keys(universes).forEach(world=>merged[world]=[...new Set([...(saved[world]||[]),...(local[world]||[])])]);
+      write(merged);await sync(session.user,merged);window.dispatchEvent(new CustomEvent('dicopets-favorites-changed',{detail:merged}));
+    }, 0);
   });
 })();

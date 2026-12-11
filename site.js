@@ -334,12 +334,17 @@ const news=document.createElement('section');news.id='actualite';news.className=
   const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
   const english=()=>document.getElementById('languageHero')?.value==='en';
   const defaultAvatar='assets/avatar-0.png';
+  let lastPublicProfile;
   async function syncPublicProfile(user){
     if(!user)return;
     const m=user.user_metadata||{},points=Number(m.points||0);
     const profile={id:user.id,pseudo:user.id==='f22161e4-7528-4fd2-9860-a18be084b1f6'?'DicoPets':(m.pseudo||'Visiteur'),avatar_url:m.avatar_url||defaultAvatar,points,badges:Array.isArray(m.badges)?m.badges:[],favorites:m.favorite_breeds||{},membre_depuis:user.created_at};
-    const {error}=await db.from('profils_publics').upsert(profile,{onConflict:'id'});
-    if(error){delete profile.favorites;await db.from('profils_publics').upsert(profile,{onConflict:'id'})}
+    const snapshot=JSON.stringify(profile);
+    if(snapshot===lastPublicProfile)return;
+    lastPublicProfile=snapshot;
+    let {error}=await db.from('profils_publics').upsert(profile,{onConflict:'id'});
+    if(error){delete profile.favorites;({error}=await db.from('profils_publics').upsert(profile,{onConflict:'id'}))}
+    if(error&&lastPublicProfile===snapshot)lastPublicProfile=undefined;
   }
   async function searchMembers(){
     const term=input.value.trim();
@@ -364,7 +369,7 @@ const news=document.createElement('section');news.id='actualite';news.className=
   document.addEventListener('keydown',event=>{if(event.key==='Enter'&&document.activeElement===input)setTimeout(searchMembers,0)},true);
   document.addEventListener('click',event=>{if(!wrap.contains(event.target))results.classList.remove('open')});
   db.auth.getUser().then(({data})=>syncPublicProfile(data.user));
-  db.auth.onAuthStateChange((_event,session)=>syncPublicProfile(session?.user));
+  db.auth.onAuthStateChange((_event,session)=>setTimeout(()=>syncPublicProfile(session?.user),0));
 })();
 
 

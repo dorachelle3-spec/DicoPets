@@ -1,0 +1,179 @@
+:root[data-final-palette="gold"] {
+  --glass-text: #3d291b;
+  --glass-muted: #624b37;
+  --glass-edge: #d9c6aa;
+  --glass-surface: linear-gradient(155deg, #fffdf9f5, #f8eddded);
+  --glass-shadow: inset 0 1px 0 #fff, 0 8px 26px #6949210c;
+}
+
+html[data-final-palette="gold"] body {
+  background: radial-gradient(ellipse at 92% 0, #ebd5b1 0, transparent 35rem), #f6efe3 !important;
+}
+
+[data-final-palette] body::before { display: none; }
+
+[data-final-palette] body :is(.top,.topbar,.nav,.controls) {
+  background: #fff8ed !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: inset 0 -1px 0 #e8dac4;
+}
+
+@supports (backdrop-filter: blur(12px)) {
+  [data-final-palette] body :is(.top,.topbar,.nav,.controls) {
+    background: #fff8eeec !important;
+    backdrop-filter: blur(12px);
+  }
+}
+
+[data-final-palette] body :is(.top,.topbar) :is(.brand, a:not(.button), p) {
+  color: var(--glass-text) !important;
+}
+[data-final-palette] body :is(.top,.topbar) .brand :is(span,b) { color: #875517 !important; }
+[data-final-palette] body :is(.top,.topbar) :is(h1,h2,strong,small) { color: var(--glass-text) !important; }
+[data-final-palette] body :is(.top,.topbar) a:not(.brand):not(.button) { border-color: var(--glass-edge) !important; }
+[data-final-palette] body :is(.top,.topbar) .eyebrow { color: #754916 !important; }
+[data-final-palette] body :is(.top,.topbar) a[href^="credits"] { box-shadow: none !important; }
+[data-final-palette] body :is(.card,.tile,.tool,.tool-card,.world-card,.news-card,.credit,.equip-card,.panel,.sheet,.modal-box,.account-box,.member-box,.compare-card,.signal) {
+  background: var(--glass-surface) !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: var(--glass-shadow) !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+[data-final-palette] body :is(.card,.tool,.tool-card,.world-card,.news-card,.credit,.equip-card):hover { transform: none; }
+
+.glass-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  isolation: isolate;
+}
+.glass-scene-anchor { position: relative; }
+.glass-scene-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+img.glass-scene-backdrop { object-fit: cover; object-position: center 45%; }
+div.glass-scene-backdrop { background: linear-gradient(135deg,#fdf2dd,#d8b77d 70%,#fff8e9); }
+.glass-lens {
+  position: absolute;
+  inset-inline-end: 14%;
+  top: 23%;
+  width: min(34%, 206px);
+  height: 48%;
+  border-radius: 26px;
+  border: 1px solid #fff8;
+  background: #fff4da38;
+  box-shadow: inset 0 1px 3px #fffb;
+  backdrop-filter: blur(3px);
+}
+.glass-lens.glass-lens-ready { background: transparent; backdrop-filter: none; }
+
+/* Contain the decorative canvas outside the text and interactive elements. */
+[data-final-palette] :is(.hero,.page-hero):has(> .glass-scene) { position: relative; isolation: isolate; }
+:is(.hero,.page-hero) > .glass-scene {
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 46%, #000 78%);
+}
+.hero .glass-lens { inset-inline-end: 9%; }
+.glass-scene:not(:is(.hero,.page-hero) > .glass-scene) {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto auto;
+  width: min(34vw, 360px);
+  height: 180px;
+  opacity: .28;
+  mask-image: linear-gradient(145deg,transparent 16%,#000 58%,transparent 95%);
+}
+
+body:is([data-site-page="index.html"],[data-site-page="dicocheval.html"],[data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero {
+  border-bottom: 1px solid var(--glass-edge) !important;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 0;
+  padding: clamp(56px,8vw,108px) 0;
+  background: linear-gradient(90deg,#f9f0e2 0%,#f9f0e2 42%,#f9f0e2bb 65%,#f9f0e233 100%),var(--universe-photo) center 46%/cover no-repeat !important;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero :is(h1,p) {
+  color: var(--glass-text) !important;
+  max-width: min(530px,52%);
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero .eyebrow { color: #81501a !important; }
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) img.glass-scene-backdrop { object-position: center 46%; }
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero h1 {
+  font-size: clamp(3rem,7vw,5rem);
+  margin-block: 0 .24em;
+  letter-spacing: -.045em;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero-lead { font-size: 1.08rem; }
+body[data-site-page="dicochien.html"] .hero .note { margin-top: 16px; font-size: .82rem; }
+body[data-site-page="dicochat.html"] .top .member-access { padding: 9px 13px; border: 1px solid transparent; border-radius: 999px; font-weight: 700; cursor: pointer; }
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .pet-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.pet-hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: none !important;
+}
+.pet-hero-actions .button-secondary {
+  color: #58371b !important;
+  background: #fff8ee !important;
+  border: 1px solid #cfb28b !important;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) :is(main,.tools) { padding-top: clamp(36px,5vw,64px); }
+body[data-site-page="dicochat.html"] main .tools { padding-top: 0; }
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .section-head {
+  display: block;
+  margin-bottom: 20px;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .section-head h2 {
+  font-size: clamp(2rem,4vw,2.85rem);
+  line-height: 1.15;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid > a {
+  min-height: 132px;
+  padding: 16px 19px;
+  border-radius: 16px;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid h3 { margin-top: 0; }
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid strong { color: #80501a !important; }
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) :is(.dog-journal,.journal,.breed-door) {
+  background: var(--glass-surface) !important;
+  border: 1px solid var(--glass-edge) !important;
+  box-shadow: var(--glass-shadow) !important;
+  color: var(--glass-text) !important;
+}
+body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) :is(.dog-journal,.journal,.breed-door) :is(h2,p) { color: var(--glass-text) !important; }
+body[data-site-page="dicochat.html"] .journal a { background: #875517 !important; color: #fffaf1 !important; }
+body[data-site-page="dicochien.html"] .breed-door a { color: #fffaf1 !important; background: #875517 !important; }
+
+@media (max-width: 720px) {
+  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero {
+    background: linear-gradient(90deg,#f9f0e2fa,#f9f0e2cf),var(--universe-photo) center/cover no-repeat !important;
+  }
+  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero :is(h1,p) { max-width: 100%; }
+  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero > .glass-scene { opacity: .25; }
+  .hero .glass-lens { width: min(27%, 206px); }
+  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 440px) {
+  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid { grid-template-columns: minmax(0,1fr); }
+  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid > a { min-height: 0; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-final-palette] body :is(.nav,.controls,.top,.topbar) { background: #fff8ee !important; backdrop-filter: none; }
+}

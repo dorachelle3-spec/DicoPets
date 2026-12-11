@@ -136,7 +136,10 @@
   $('accountSignUp').onclick=()=>authenticate(true);
   $('accountSignOut').onclick=async()=>{await db.auth.signOut();$('accountModal').classList.remove('open');refreshAccountButton();renderNews()};
   $('passwordToggle').onclick=()=>{const field=$('accountPassword');field.type=field.type==='password'?'text':'password';$('passwordToggle').textContent=field.type==='password'?'Afficher':'Masquer'};
-  db.auth.onAuthStateChange(()=>setTimeout(()=>{refreshAccountButton();renderNews()},0));
+  db.auth.onAuthStateChange(event=>{
+    if(event==='USER_UPDATED'||event==='TOKEN_REFRESHED')return;
+    setTimeout(()=>{refreshAccountButton();renderNews()},0);
+  });
   window.addEventListener('dicopets-language-change',()=>{refreshAccountButton();renderNews()});
   refreshAccountButton();renderNews();
 })();

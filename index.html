@@ -78,16 +78,16 @@
   <script>
     (()=>{const select=document.getElementById('language');const saved=localStorage.getItem('dicopetsLanguage')||'fr';select.value=saved;function apply(){const en=select.value==='en';document.documentElement.lang=en?'en':'fr';document.querySelectorAll('[data-fr][data-en]').forEach(el=>el.textContent=el.dataset[en?'en':'fr']);localStorage.setItem('dicopetsLanguage',en?'en':'fr');window.dispatchEvent(new Event('dicopets-language-change'))}select.addEventListener('change',apply);apply()})();
   </script>
-  <script src="dicopets-news.js?v=20261211-calm"></script>
-  <script src="dicopets-comments.js?v=20261211-calm"></script>
+  <script src="dicopets-news.js?v=20261211-glass"></script>
+  <script src="dicopets-comments.js?v=20261211-glass"></script>
   <script src="mention-suggestions.js?v=20260824"></script>
   <button id="topVisitorAccess" type="button" hidden aria-hidden="true"></button>
-  <script src="favorites.js?v=20260823-favorites"></script>
-  <script src="member-profile.js?v=20260907-audit-fixes"></script>
+  <script src="favorites.js?v=20261211-member"></script>
+  <script src="member-profile.js?v=20261211-glass"></script>
   <script src="dicopets-search.js?v=20260907-audit-fixes"></script>
   <script>document.getElementById('openMemberFromAccount')?.addEventListener('click',event=>{event.preventDefault();document.getElementById('accountModal')?.classList.remove('open');document.getElementById('topVisitorAccess')?.click()});</script>
   <script>if(new URLSearchParams(location.search).get('createAccount')==='1')document.getElementById('accountButton')?.click();</script>
   <script src="pwa.js?v=20260811"></script>
-<script src="touch-fix.js?v=20260823-native"></script><script src="modern-ui.js?v=20260825-modern2"></script><script src="final-palette.js?v=20260907-audit-fixes"></script><link rel="stylesheet" href="home-calm.css?v=20261211">
+<script src="touch-fix.js?v=20260823-native"></script><script src="modern-ui.js?v=20260825-modern2"></script><script src="final-palette.js?v=20261211-glass"></script><link rel="stylesheet" href="home-calm.css?v=20261211">
 </body>
 </html>

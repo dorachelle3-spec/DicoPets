@@ -5,63 +5,458 @@
   const button=document.getElementById('topVisitorAccess');
   if(!button)return;
   const avatars=[
-    {points:0,src:'assets/avatar-0.png',name:'Avatar de départ'},
-    {points:10,src:'assets/avatar-5.png',name:'Cheval pie'},
-    {points:15,src:'assets/avatar-10.png',name:'Cheval alezan'},
-    {points:20,src:'assets/avatar-15.png',name:'Frison'}
+    {points:0,src:'assets/avatar-0.png',name:'Avatar de départ',en:'Default avatar'},
+    {points:10,src:'assets/avatar-5.png',name:'Cheval pie',en:'Pinto horse'},
+    {points:15,src:'assets/avatar-10.png',name:'Cheval alezan',en:'Chestnut horse'},
+    {points:20,src:'assets/avatar-15.png',name:'Frison',en:'Friesian'}
   ];
-  document.head.insertAdjacentHTML('beforeend','<style>.member-modal{position:fixed;inset:0;background:#173526bb;z-index:140;display:none;align-items:center;justify-content:center;padding:20px}.member-modal.open{display:flex}.member-box{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:#fffdf8;border-radius:15px;padding:28px}.member-box h2,.member-box h3{color:#234238;margin-top:0}.member-close{position:absolute;right:13px;top:10px;background:none!important;color:#234238!important;font-size:24px}.member-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#dfe9df;border:2px solid #b58a4b;display:block;margin:8px 0 14px}.member-box input{width:100%;padding:10px;margin:5px 0 12px;border:1px solid #cbd8ce;border-radius:6px;font:14px Arial}.member-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.member-status{font-size:13px;color:#50685d;min-height:18px}.member-inbox,.member-points{border-top:1px solid #dde7dd;margin-top:20px;padding-top:16px}.member-notification{background:#f2f6f2;border-radius:8px;padding:10px;margin:7px 0;font-size:13px}.member-notification.unread{border-left:4px solid #b58a4b}.points-total{display:inline-block;background:#fff1d7;color:#765215;border-radius:99px;padding:6px 11px;font-weight:700}.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}.avatar-choice{border:2px solid #d8e2d8;border-radius:10px;background:#fff;padding:5px;cursor:pointer;color:#234238;font:11px Arial}.avatar-choice.selected{border-color:#b58a4b;box-shadow:0 0 0 2px #f6dfb7}.avatar-choice:disabled{opacity:.48;cursor:not-allowed}.avatar-choice img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;margin-bottom:5px}.avatar-upload-lock{font-size:12px;color:#63756a}.delete-account{margin-top:20px;width:100%;font-size:12px!important}.notification-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:5px;border-radius:99px;background:#9d3e3e;color:#fff;font-size:11px;vertical-align:middle}.auto-delete{display:flex;gap:8px;align-items:center;font-size:13px;color:#50685d;margin:8px 0}@media(max-width:440px){.avatar-grid{grid-template-columns:repeat(2,1fr)}}.member-badges{border-top:1px solid #dde7dd;margin-top:20px;padding-top:16px}.member-badge-list{display:flex;flex-wrap:wrap;gap:8px}.member-badge{background:#edf2ea;color:#234238;border-radius:99px;padding:7px 10px;font-size:13px;font-weight:700}.member-favorite{display:inline-flex;align-items:center;gap:6px;border:0;background:#edf2ea;color:#234238;border-radius:99px;padding:7px 9px 7px 11px;font:700 13px Arial;cursor:pointer}.member-favorite:hover{background:#f3dfb8}.member-favorite small{font-size:11px;opacity:.75}.member-favorite-remove{border:0;background:#fff;border-radius:50%;width:19px;height:19px;line-height:17px;color:#87433d;font-weight:900;cursor:pointer}</style>');
-  document.body.insertAdjacentHTML('beforeend','<div class="member-modal" id="memberModal"><div class="member-box"><button class="member-close" id="memberClose">×</button><h2>Mon espace membre</h2><p id="memberEmail" class="member-status"></p><img id="memberAvatar" class="member-avatar" alt="Photo de profil"><label for="memberPseudo">Pseudo</label><input id="memberPseudo" maxlength="40" placeholder="Choisis ton pseudo"><p id="memberJoined" class="member-status"></p><section class="member-points"><h3>Mes points</h3><p class="points-total" id="memberPoints">0 point</p><p class="member-status">1 minute avec le site ouvert au premier plan = 1 point. Aucun mouvement de souris n’est nécessaire.</p><h3>Choisir mon avatar</h3><div class="avatar-grid" id="avatarGrid"></div><label for="memberAvatarFile">Photo personnelle — 40 points</label><input id="memberAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"><p id="avatarHint" class="avatar-upload-lock"></p></section><section class="member-badges" id="memberBadges"><h3>Mes badges</h3><div class="member-badge-list"></div></section><section class="member-badges" id="memberFavorites"><h3>Mes races favorites</h3><div class="member-badge-list"></div><p class="member-status">Ajoute-les directement depuis les fiches de races.</p></section><p id="memberStatus" class="member-status"></p><div class="member-actions"><button class="btn" id="saveMemberProfile">Enregistrer mon profil</button><button class="btn danger" id="memberSignOut">Se déconnecter</button></div><section class="member-inbox"><h3>Boîte de réception</h3><label class="auto-delete"><input id="memberAutoDelete" type="checkbox"> Supprimer automatiquement les notifications après lecture</label><div id="memberNotifications"><p class="member-status">Chargement…</p></div></section><button class="btn danger delete-account" id="deleteMemberAccount">Supprimer définitivement mon compte</button></div></div>');
-  const $=id=>document.getElementById(id);const modal=$('memberModal');let currentUser=null,pendingPreview='',chosenAvatar='';
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = new URL('member-area.css?v=20261211-member', document.currentScript.src).href;
+  document.head.append(style);
+  const t = (fr, en) => document.documentElement.lang.startsWith('en') ? en : fr;
+  document.body.insertAdjacentHTML('beforeend', `
+<dialog class="member-modal" id="memberModal" aria-labelledby="memberTitle">
+      <div class="member-box">
+        <header class="member-heading">
+          <h2 id="memberTitle" data-member-en="My member area">Mon espace membre</h2>
+          <button type="button" class="member-close" id="memberClose" aria-label="Fermer">×</button>
+        </header>
+        <div class="member-overview">
+          <img id="memberAvatar" class="member-avatar" alt="Photo de profil">
+          <div class="member-identity">
+            <label for="memberPseudo" data-member-en="Username">Pseudo</label>
+            <input id="memberPseudo" maxlength="40" placeholder="Choisis ton pseudo">
+            <p id="memberEmail" class="member-status"></p>
+            <p id="memberJoined" class="member-status"></p>
+          </div>
+          <div class="member-points">
+            <h3 data-member-en="My points">Mes points</h3>
+            <p class="points-total" id="memberPoints">0 point</p>
+            <p class="member-status" data-member-en="1 point per minute while this page is visible.">1 point par minute quand cette page est visible.</p>
+          </div>
+        </div>
+        <div class="member-actions">
+          <button type="button" class="btn" id="saveMemberProfile" data-member-en="Save my profile">Enregistrer mon profil</button>
+          <p id="memberStatus" class="member-status" role="status"></p>
+        </div>
+        <div class="member-sections">
+          <details>
+            <summary data-member-en="Avatars">Avatars</summary>
+            <div class="member-section-content">
+              <div class="avatar-grid" id="avatarGrid"></div>
+              <label for="memberAvatarFile" data-member-en="Personal photo — 40 points">Photo personnelle — 40 points</label>
+              <input id="memberAvatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+              <p id="avatarHint" class="avatar-upload-lock"></p>
+            </div>
+          </details>
+          <details id="memberBadges">
+            <summary data-member-en="My badges">Mes badges</summary>
+            <div class="member-section-content"><div class="member-badge-list"></div></div>
+          </details>
+          <details id="memberFavorites">
+            <summary data-member-en="My favourite breeds">Mes races favorites</summary>
+            <div class="member-section-content">
+              <div class="member-badge-list"></div>
+              <p class="member-status" data-member-en="Add them from the breed profiles.">Ajoute-les directement depuis les fiches de races.</p>
+            </div>
+          </details>
+          <details class="member-inbox">
+            <summary data-member-en="Inbox">Boîte de réception</summary>
+            <div class="member-section-content">
+              <label class="auto-delete"><input id="memberAutoDelete" type="checkbox"><span data-member-en="Automatically delete notifications after reading">Supprimer automatiquement les notifications après lecture</span></label>
+              <div id="memberNotifications"></div>
+            </div>
+          </details>
+          <details>
+            <summary data-member-en="Account settings">Réglages du compte</summary>
+            <div class="member-section-content member-account-actions">
+              <button type="button" class="btn" id="memberSignOut" data-member-en="Sign out">Se déconnecter</button>
+              <button type="button" class="btn danger delete-account" id="deleteMemberAccount" data-member-en="Permanently delete my account">Supprimer définitivement mon compte</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </dialog>
+  `);
+  const $ = id => document.getElementById(id);
+  const modal = $('memberModal');
+  let currentUser = null;
+  let chosenAvatar = '';
+  let previewUrl;
   const reservedName=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').includes('dicocheval');
   const esc=value=>String(value||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
   const isOwner=user=>user?.id===OWNER;
-  let pointsBusy=false;
-  const getPoints=user=>Math.max(0,Number(user?.user_metadata?.points||0));
-  const activeNow=()=>document.visibilityState==='visible'&&document.hasFocus();
-  async function updatePoints(user){if(!user||pointsBusy)return user;pointsBusy=true;try{const live=(await db.auth.getUser()).data.user||user,profile=live.user_metadata||{},now=Date.now(),checkpoint=Date.parse(profile.active_points_checkpoint||'')||now,reset=false;let stored=getPoints(live),millis=Math.max(0,Number(profile.active_points_millis||0));const elapsed=activeNow()?Math.min(Math.max(0,now-checkpoint),15000):0,total=millis+elapsed,earned=Math.floor(total/60000),data={points:stored+earned,active_points_millis:total%60000,active_points_checkpoint:new Date(now).toISOString(),activity_points_v3:true};if(reset||elapsed>0||earned||!profile.activity_points_v3||!Number.isFinite(Date.parse(profile.active_points_checkpoint||''))){const result=await db.auth.updateUser({data});if(earned)window.dispatchEvent(new Event('dc-points-changed'));return result.data.user||live}return live}finally{pointsBusy=false}}
-  async function refreshButton(){const {data}=await db.auth.getUser();if(!data.user){button.textContent='Se connecter visiteur';button.dataset.notifications='0';return}const {count}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('destinataire_id',data.user.id).eq('lu',false);const total=count||0;button.dataset.notifications=String(total);button.innerHTML='Mon espace membre'+(total?` <span class="notification-badge">${total}</span>`:'')}
-  async function loadInbox(){if(!currentUser)return;const target=$('memberNotifications');const {data,error}=await db.from('notifications').select('*').eq('destinataire_id',currentUser.id).order('cree_le',{ascending:false}).limit(30);if(error){target.innerHTML='<p class="member-status">Ta boîte de réception sera disponible après son activation.</p>';return}target.innerHTML=data?.length?data.map(n=>`<div class="member-notification ${n.lu?'':'unread'}">${esc(n.texte)}<br><small>${new Intl.DateTimeFormat('fr-CA',{day:'numeric',month:'short',year:'numeric'}).format(new Date(n.cree_le))}</small></div>`).join(''):'<p class="member-status">Aucune notification pour le moment.</p>';const unseen=(data||[]).filter(n=>!n.lu).map(n=>n.id);if(unseen.length){if($('memberAutoDelete').checked)await db.from('notifications').delete().in('id',unseen);else await db.from('notifications').update({lu:true}).in('id',unseen)}refreshButton()}
-  function ownedAvatars(){return Array.isArray(currentUser?.user_metadata?.purchased_avatars)?currentUser.user_metadata.purchased_avatars:[]}
-  async function chooseAvatar(src){const avatar=avatars.find(a=>a.src===src);if(!avatar||!currentUser)return;const owner=isOwner(currentUser),owned=ownedAvatars(),points=getPoints(currentUser);if(!owner&&avatar.points>0&&!owned.includes(src)){if(points<avatar.points)return;if(!confirm(`Débloquer cet avatar pour ${avatar.points} points ?`))return;const updatedPoints=points-avatar.points;const {data,error}=await db.auth.updateUser({data:{points:updatedPoints,points_last_at:new Date().toISOString(),purchased_avatars:[...owned,src]}});if(error){$('memberStatus').textContent='L’achat de cet avatar n’a pas pu être enregistré.';return}currentUser=data.user||currentUser;$('memberStatus').textContent=`Avatar débloqué : −${avatar.points} points.`}chosenAvatar=src;pendingPreview='';$('memberAvatarFile').value='';$('memberAvatar').src=chosenAvatar;renderAvatars()}
-  function renderAvatars(){if(!currentUser)return;const points=getPoints(currentUser),owner=isOwner(currentUser),owned=ownedAvatars();$('memberPoints').textContent=points+' point'+(points===1?'':'s');$('avatarGrid').innerHTML=avatars.map(a=>{const available=owner||a.points===0||owned.includes(a.src)||points>=a.points;const label=a.points===0?'Départ':owned.includes(a.src)?'Débloqué':a.points+' points';return `<button class="avatar-choice ${chosenAvatar===a.src?'selected':''}" data-avatar="${a.src}" ${available?'':'disabled'}><img src="${a.src}" alt="${a.name}"><span>${label}${available?'':' 🔒'}</span></button>`}).join('');$('avatarGrid').querySelectorAll('[data-avatar]').forEach(choice=>choice.onclick=()=>chooseAvatar(choice.dataset.avatar));const custom=owner||currentUser.user_metadata?.custom_avatar_unlocked||points>=40;$('memberAvatarFile').disabled=!custom;$('avatarHint').textContent=custom?'Tu peux choisir une image personnelle.':'Débloque ta photo personnelle à 40 points.'}
-  function renderFavorites(){if(!currentUser)return;const saved=currentUser.user_metadata?.favorite_breeds||{},local=window.DicoPetsFavorites?.read?.()||JSON.parse(localStorage.getItem('dicopetsFavorites')||'{}'),worlds=['horse','dog','cat'],combined={};worlds.forEach(world=>combined[world]=[...new Set([...(saved[world]||[]),...(local[world]||[])])]);localStorage.setItem('dicopetsFavorites',JSON.stringify(combined));const labels={horse:'DicoCheval',dog:'DicoChien',cat:'DicoChat'},box=document.querySelector('#memberFavorites .member-badge-list');if(!box)return;box.replaceChildren();const entries=worlds.flatMap(world=>combined[world].map(name=>({world,name})));if(!entries.length){box.innerHTML='<span class="member-status">Aucune race favorite pour le moment.</span>';return}entries.forEach(({world,name})=>{const chip=document.createElement('span');chip.className='member-favorite';chip.append(document.createTextNode('♡ '+name+' '));const source=document.createElement('small');source.textContent=labels[world];const remove=document.createElement('button');remove.type='button';remove.className='member-favorite-remove';remove.title='Retirer des favoris';remove.setAttribute('aria-label','Retirer '+name+' des favoris');remove.textContent='×';remove.onclick=async()=>{if(window.DicoPetsFavorites?.remove)await window.DicoPetsFavorites.remove(world,name);else{combined[world]=combined[world].filter(item=>item!==name);localStorage.setItem('dicopetsFavorites',JSON.stringify(combined));renderFavorites()}};chip.append(source,remove);box.append(chip)})}
-  function showProfile(user){currentUser=user;const profile=user.user_metadata||{};chosenAvatar=profile.avatar_url||avatars[0].src;$('memberEmail').textContent='Connecté·e : '+(user.email||'');$('memberPseudo').value=profile.pseudo||'';$('memberAutoDelete').checked=!!profile.auto_delete_notifications;$('memberAvatar').src=chosenAvatar;$('memberAvatarFile').value='';const date=new Date(user.created_at);$('memberJoined').textContent='Membre depuis : '+date.toLocaleDateString('fr-CA',{year:'numeric',month:'long',day:'numeric'});$('memberStatus').textContent='';pendingPreview='';renderAvatars();renderFavorites();modal.classList.add('open');loadInbox()}
-  async function openProfile(focusInbox=false){const {data}=await db.auth.getUser();if(!data.user){$('commentAuthModal')?.classList.add('open');return}showProfile(await updatePoints(data.user));if(focusInbox)setTimeout(()=>document.querySelector('.member-inbox')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
-  button.onclick=event=>openProfile(!!event.target.closest('.notification-badge')||Number(button.dataset.notifications||0)>0);$('memberClose').onclick=()=>modal.classList.remove('open');
-  $('memberAvatarFile').onchange=()=>{const file=$('memberAvatarFile').files[0];if(!file)return;if(file.size>3*1024*1024){$('memberStatus').textContent='Choisis une image de 3 Mo maximum.';$('memberAvatarFile').value='';return}pendingPreview=URL.createObjectURL(file);$('memberAvatar').src=pendingPreview;$('memberStatus').textContent='Photo choisie : clique sur Enregistrer mon profil.'};
-  $('saveMemberProfile').onclick=async()=>{if(!currentUser)return;const pseudo=$('memberPseudo').value.trim(),file=$('memberAvatarFile').files[0],owner=isOwner(currentUser),points=getPoints(currentUser),customOwned=!!currentUser.user_metadata?.custom_avatar_unlocked;if(reservedName(pseudo)&&!owner){$('memberStatus').textContent='Ce pseudo ne peut pas être utilisé.';return}if(file&&!owner&&!customOwned&&points<40){$('memberStatus').textContent='Il faut 40 points pour envoyer une photo personnelle.';return}$('memberStatus').textContent='Enregistrement…';let avatarUrl=chosenAvatar||avatars[0].src,finalPoints=points,customUnlocked=customOwned;if(file){if(!owner&&!customOwned){finalPoints-=40;customUnlocked=true;$('memberStatus').textContent='Photo débloquée : −40 points. Envoi en cours…'}const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path=currentUser.id+'/avatar-'+Date.now()+'.'+ext;const {error:uploadError}=await db.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type});if(uploadError){$('memberStatus').textContent='La photo ne peut pas encore être enregistrée. Il faut activer le dossier Images dans Supabase.';return}avatarUrl=db.storage.from('avatars').getPublicUrl(path).data.publicUrl}const {data,error}=await db.auth.updateUser({data:{pseudo,avatar_url:avatarUrl,points:finalPoints,points_last_at:new Date().toISOString(),custom_avatar_unlocked:customUnlocked,auto_delete_notifications:$('memberAutoDelete').checked}});if(error){$('memberStatus').textContent='Le profil n’a pas pu être enregistré.';return}currentUser=data.user||currentUser;chosenAvatar=avatarUrl;$('memberStatus').textContent='Profil enregistré !';$('memberAvatar').src=avatarUrl;renderAvatars();refreshButton()};
-  $('memberSignOut').onclick=async()=>{await db.auth.signOut();modal.classList.remove('open');refreshButton()};
-  $('deleteMemberAccount').onclick=async()=>{if(!currentUser)return;if(!confirm('Supprimer définitivement ton compte et tes données ? Cette action ne peut pas être annulée.'))return;const {error}=await db.functions.invoke('delete-account');if(error){$('memberStatus').textContent='La suppression sécurisée doit encore être activée dans Supabase.';return}await db.auth.signOut();modal.classList.remove('open');refreshButton();alert('Ton compte a été supprimé.')};
-  setInterval(async()=>{const {data}=await db.auth.getUser();if(data.user){currentUser=await updatePoints(data.user);if(modal.classList.contains('open'))renderAvatars();refreshButton()}},15000);
-  db.auth.onAuthStateChange(()=>setTimeout(refreshButton,0));refreshButton();
-  window.addEventListener('dicopets-favorites-changed',()=>{if(currentUser)renderFavorites()});
-})();
+  const getPoints = user => Math.max(0, Number(user?.user_metadata?.points) || 0);
+  const interval = 15000;
+  let visibleSince = document.hidden ? null : Date.now();
+  let pointsBusy = false;
+  let sessionUserId;
 
-/* Traduction de l'espace membre. */
-(() => {
-  const select=document.getElementById('languageHero');
-  if(!select)return;
-  function translate(){
-    const en=select.value==='en';
-    const t=(fr,english)=>en?english:fr;
-    const modal=document.getElementById('memberModal');
-    if(!modal)return;
-    modal.querySelector('h2').textContent=t('Mon espace membre','My member area');
-    modal.querySelector('label[for="memberPseudo"]').textContent=t('Pseudo','Username');
-    modal.querySelector('#memberPoints')?.parentElement?.previousElementSibling?.replaceChildren(document.createTextNode(t('Mes points','My points')));
-    const headings=modal.querySelectorAll('h3');
-    if(headings[1])headings[1].textContent=t('Choisir mon avatar','Choose my avatar');
-    const inbox=modal.querySelector('.member-inbox h3');if(inbox)inbox.textContent=t('Boîte de réception','Inbox');
-    const upload=modal.querySelector('label[for="memberAvatarFile"]');if(upload)upload.textContent=t('Photo personnelle — 40 points','Personal photo — 40 points');
-    const auto=document.getElementById('memberAutoDelete');if(auto?.parentElement)auto.parentElement.lastChild.textContent=t(' Supprimer automatiquement les notifications après lecture',' Automatically delete notifications after reading');
-    const save=document.getElementById('saveMemberProfile');if(save)save.textContent=t('Enregistrer mon profil','Save my profile');
-    const out=document.getElementById('memberSignOut');if(out)out.textContent=t('Se déconnecter','Sign out');
-    const del=document.getElementById('deleteMemberAccount');if(del)del.textContent=t('Supprimer définitivement mon compte','Permanently delete my account');
-    const visitor=document.getElementById('topVisitorAccess');if(visitor&&!visitor.querySelector('.notification-badge'))visitor.textContent=t('Mon espace membre','My member area');
-    const owner=document.getElementById('topOwnerAccess');if(owner)owner.textContent=t('Espace propriétaire','Owner area');
+  function withPointsLock(userId, action) {
+    return navigator.locks
+      ? navigator.locks.request('dicopets-points-' + userId, action)
+      : action();
   }
-  select.addEventListener('change',()=>setTimeout(translate,30));translate();
+
+  async function updatePoints() {
+    if (!sessionUserId || pointsBusy || visibleSince === null) return;
+    const userId = sessionUserId;
+    const now = Date.now();
+    const start = Math.max(visibleSince, now - interval);
+    if (now <= start) return;
+    pointsBusy = true;
+    try {
+      await withPointsLock(userId, async () => {
+        const {data: {user: live}} = await db.auth.getUser();
+        if (live?.id !== userId) return;
+        const profile = live.user_metadata || {};
+        const checkpoint = Date.parse(profile.active_points_checkpoint);
+        const elapsed = Math.max(0, now - Math.max(start, Number.isFinite(checkpoint) ? checkpoint : start));
+        if (!elapsed) return;
+        const total = Math.max(0, Number(profile.active_points_millis) || 0) + elapsed;
+        const earned = Math.floor(total / 60000);
+        const {data, error} = await db.auth.updateUser({data: {
+          ...(earned ? {points: getPoints(live) + earned} : {}),
+          active_points_millis: total % 60000,
+          active_points_checkpoint: new Date(now).toISOString()
+        }});
+        if (error || !data.user) return;
+        if (currentUser?.id === data.user.id) {
+          currentUser = data.user;
+          if (earned && modal.open) renderAvatars();
+        }
+        if (earned) window.dispatchEvent(new Event('dc-points-changed'));
+      });
+    } catch {
+      // A failed request must not change the displayed balance.
+    } finally {
+      pointsBusy = false;
+    }
+  }
+  async function refreshButton() {
+    const {data: {user}} = await db.auth.getUser();
+    const {count} = user
+      ? await db.from('notifications').select('id', {count: 'exact', head: true}).eq('destinataire_id', user.id).eq('lu', false)
+      : {count: 0};
+    button.dataset.notifications = String(count || 0);
+    button.textContent = user ? t('Mon espace membre', 'My member area') : t('Se connecter', 'Sign in');
+    if (count) {
+      const badge = document.createElement('span');
+      badge.className = 'notification-badge';
+      badge.textContent = count;
+      button.append(' ', badge);
+    }
+  }
+
+  async function loadInbox() {
+    const userId = currentUser?.id;
+    if (!userId) return;
+    const target = $('memberNotifications');
+    target.textContent = t('Chargement…', 'Loading…');
+    const {data, error} = await db.from('notifications').select('*').eq('destinataire_id', userId).order('cree_le', {ascending: false}).limit(30);
+    if (currentUser?.id !== userId || !modal.open || !inbox.open) return;
+    if (error) {
+      target.textContent = t('Impossible de charger les notifications.', 'Unable to load notifications.');
+      return;
+    }
+    const date = new Intl.DateTimeFormat(t('fr-CA', 'en-CA'), {day: 'numeric', month: 'short', year: 'numeric'});
+    const notifications = data || [];
+    target.innerHTML = notifications.map(item => `<div class="member-notification ${item.lu ? '' : 'unread'}">${esc(item.texte)}<br><small>${date.format(new Date(item.cree_le))}</small></div>`).join('');
+    if (!notifications.length) target.textContent = t('Aucune notification pour le moment.', 'No notifications yet.');
+    const unread = notifications.filter(item => !item.lu).map(item => item.id);
+    if (unread.length) {
+      if ($('memberAutoDelete').checked) await db.from('notifications').delete().in('id', unread);
+      else await db.from('notifications').update({lu: true}).in('id', unread);
+      refreshButton();
+    }
+  }
+  function ownedAvatars(){return Array.isArray(currentUser?.user_metadata?.purchased_avatars)?currentUser.user_metadata.purchased_avatars:[]}
+  async function chooseAvatar(src) {
+    const avatar = avatars.find(item => item.src === src);
+    if (!avatar || !currentUser) return;
+    const userId = currentUser.id;
+    const costsPoints = !isOwner(currentUser) && avatar.points && !ownedAvatars().includes(src);
+    if (costsPoints) {
+      if (!confirm(t(`Débloquer cet avatar pour ${avatar.points} points ?`, `Unlock this avatar for ${avatar.points} points?`))) return;
+      const unlocked = await withPointsLock(userId, async () => {
+        const {data: {user}} = await db.auth.getUser();
+        if (user?.id !== userId) return false;
+        currentUser = user;
+        const owned = ownedAvatars();
+        if (owned.includes(src)) return true;
+        if (getPoints(user) < avatar.points) return false;
+        const {data, error} = await db.auth.updateUser({data: {
+          points: getPoints(user) - avatar.points,
+          purchased_avatars: [...owned, src]
+        }});
+        if (error || !data.user) return false;
+        currentUser = data.user;
+        return true;
+      });
+      if (!unlocked) {
+        $('memberStatus').textContent = t('Impossible de débloquer cet avatar.', 'Unable to unlock this avatar.');
+        renderAvatars();
+        return;
+      }
+      $('memberStatus').textContent = t(`Avatar débloqué (−${avatar.points} points).`, `Avatar unlocked (−${avatar.points} points).`);
+    }
+    chosenAvatar = src;
+    $('memberAvatar').src = src;
+    clearPreview();
+    renderAvatars();
+  }
+
+  function renderAvatars() {
+    if (!currentUser) return;
+    const points = getPoints(currentUser);
+    const owner = isOwner(currentUser);
+    const owned = ownedAvatars();
+    $('memberPoints').textContent = points + (points === 1 ? ' point' : ' points');
+    $('avatarGrid').innerHTML = avatars.map(avatar => {
+      const saved = owned.includes(avatar.src);
+      const available = owner || !avatar.points || saved || points >= avatar.points;
+      const label = !avatar.points ? t('Départ', 'Default') : saved ? t('Débloqué', 'Unlocked') : avatar.points + ' points';
+      return `<button type="button" class="avatar-choice" data-avatar="${avatar.src}" aria-pressed="${chosenAvatar === avatar.src}" ${available ? '' : 'disabled'}><img src="${avatar.src}" alt="${t(avatar.name, avatar.en)}"><span>${label}</span></button>`;
+    }).join('');
+    $('avatarGrid').querySelectorAll('[data-avatar]').forEach(choice => {
+      choice.onclick = () => chooseAvatar(choice.dataset.avatar);
+    });
+    const custom = owner || currentUser.user_metadata?.custom_avatar_unlocked || points >= 40;
+    $('memberAvatarFile').disabled = !custom;
+    $('avatarHint').textContent = custom
+      ? t('Tu peux choisir une image personnelle.', 'You can choose a personal photo.')
+      : t('Débloque ta photo personnelle à 40 points.', 'Unlock a personal photo at 40 points.');
+  }
+  function renderFavorites(favorites) {
+    if (!currentUser) return;
+    const worlds = {horse: 'DicoCheval', dog: 'DicoChien', cat: 'DicoChat'};
+    const saved = currentUser.user_metadata?.favorite_breeds || {};
+    const local = window.DicoPetsFavorites?.read() || {};
+    const box = $('memberFavorites').querySelector('.member-badge-list');
+    box.replaceChildren();
+    for (const [world, label] of Object.entries(worlds)) {
+      const names = favorites?.[world] || [...new Set([...(saved[world] || []), ...(local[world] || [])])];
+      for (const name of names) {
+        const chip = document.createElement('span');
+        chip.className = 'member-favorite';
+        const source = document.createElement('small');
+        source.textContent = label;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'member-favorite-remove';
+        remove.setAttribute('aria-label', t(`Retirer ${name} des favoris`, `Remove ${name} from favourites`));
+        remove.textContent = '×';
+        remove.onclick = () => window.DicoPetsFavorites?.remove(world, name);
+        if (!window.DicoPetsFavorites) remove.hidden = true;
+        chip.append(name, source, remove);
+        box.append(chip);
+      }
+    }
+    if (!box.childElementCount) box.textContent = t('Aucune race favorite pour le moment.', 'No favourite breeds yet.');
+  }
+  const inbox = modal.querySelector('.member-inbox');
+  const languageLabels = [...modal.querySelectorAll('[data-member-en]')].map(element => [element, element.textContent]);
+
+  function translate() {
+    for (const [element, fr] of languageLabels) element.textContent = t(fr, element.dataset.memberEn);
+    $('memberClose').setAttribute('aria-label', t('Fermer', 'Close'));
+    $('memberAvatar').alt = t('Photo de profil', 'Profile photo');
+    $('memberPseudo').placeholder = t('Choisis ton pseudo', 'Choose your username');
+    if (currentUser && modal.open) {
+      renderIdentity();
+      renderAvatars();
+      renderFavorites();
+    }
+    refreshButton();
+  }
+
+  function renderIdentity() {
+    $('memberEmail').textContent = currentUser.email || '';
+    const date = new Date(currentUser.created_at).toLocaleDateString(t('fr-CA', 'en-CA'), {year: 'numeric', month: 'long', day: 'numeric'});
+    $('memberJoined').textContent = t('Membre depuis le ', 'Member since ') + date;
+  }
+
+  async function openProfile(focusInbox) {
+    const {data: {user}} = await db.auth.getUser();
+    if (!user) {
+      const login = $('commentAuthModal');
+      if (login) login.classList.add('open');
+      else location.href = 'index.html?createAccount=1';
+      return;
+    }
+    if (modal.open) return;
+    currentUser = user;
+    const profile = user.user_metadata || {};
+    chosenAvatar = profile.avatar_url || avatars[0].src;
+    $('memberAvatar').src = chosenAvatar;
+    clearPreview();
+    $('memberPseudo').value = profile.pseudo || '';
+    $('memberAutoDelete').checked = !!profile.auto_delete_notifications;
+    $('memberStatus').textContent = '';
+    for (const section of modal.querySelectorAll('details')) section.open = false;
+    modal.showModal();
+    translate();
+    if (focusInbox) {
+      inbox.open = true;
+      inbox.querySelector('summary').focus();
+    }
+  }
+
+  inbox.addEventListener('toggle', () => {
+    if (inbox.open && modal.open) loadInbox();
+  });
+  $('memberAutoDelete').addEventListener('change', async event => {
+    const checkbox = event.target;
+    const previous = !checkbox.checked;
+    checkbox.disabled = true;
+    try {
+      const {error} = await db.auth.updateUser({data: {auto_delete_notifications: checkbox.checked}});
+      if (error) throw error;
+    } catch {
+      checkbox.checked = previous;
+      $('memberNotifications').textContent = t('Impossible de modifier ce réglage.', 'Unable to change this setting.');
+    } finally {
+      checkbox.disabled = false;
+    }
+  });
+  button.onclick = event => openProfile(!!event.target.closest('.notification-badge') || Number(button.dataset.notifications || 0) > 0);
+  $('memberClose').onclick = () => modal.close();
+  modal.addEventListener('click', event => {
+    if (event.target === modal) modal.close();
+  });
+  modal.addEventListener('close', () => {
+    clearPreview();
+    if (button.hidden) $('accountButton')?.focus();
+  });
+  window.addEventListener('dicopets-language-change', translate);
+  for (const id of ['language', 'languageHero']) {
+    $(id)?.addEventListener('change', () => setTimeout(translate, 0));
+  }
+  function clearPreview() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = undefined;
+    $('memberAvatarFile').value = '';
+  }
+
+  $('memberAvatarFile').onchange = () => {
+    const file = $('memberAvatarFile').files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      clearPreview();
+      $('memberAvatar').src = chosenAvatar;
+      $('memberStatus').textContent = t('Choisis une image de 3 Mo maximum.', 'Choose a photo up to 3 MB.');
+      return;
+    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    $('memberAvatar').src = previewUrl;
+    $('memberStatus').textContent = t('Photo choisie. Enregistre ton profil pour la garder.', 'Photo selected. Save your profile to keep it.');
+  };
+
+  $('saveMemberProfile').onclick = async () => {
+    if (!currentUser) return;
+    const userId = currentUser.id;
+    const pseudo = $('memberPseudo').value.trim();
+    const file = $('memberAvatarFile').files[0];
+    const avatar = chosenAvatar;
+    const status = $('memberStatus');
+    if (reservedName(pseudo) && !isOwner(currentUser)) {
+      status.textContent = t('Ce pseudo ne peut pas être utilisé.', 'This username is unavailable.');
+      return;
+    }
+    const save = $('saveMemberProfile');
+    save.disabled = true;
+    status.textContent = t('Enregistrement…', 'Saving…');
+    try {
+      await withPointsLock(userId, async () => {
+        const {data: {user}} = await db.auth.getUser();
+        if (user?.id !== userId) return;
+        const changes = {pseudo, avatar_url: avatar};
+        if (file) {
+          const charge = !isOwner(user) && !user.user_metadata?.custom_avatar_unlocked;
+          if (charge && getPoints(user) < 40) {
+            status.textContent = t('Il faut 40 points pour envoyer une photo personnelle.', 'You need 40 points to upload a personal photo.');
+            return;
+          }
+          const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : 'jpg';
+          const path = `${userId}/avatar-${Date.now()}.${extension}`;
+          const storage = db.storage.from('avatars');
+          const {error} = await storage.upload(path, file, {upsert: true, contentType: file.type});
+          if (error) throw error;
+          changes.avatar_url = storage.getPublicUrl(path).data.publicUrl;
+          if (charge) {
+            changes.points = getPoints(user) - 40;
+            changes.custom_avatar_unlocked = true;
+          }
+        }
+        const {data, error} = await db.auth.updateUser({data: changes});
+        if (error || !data.user) throw error || new Error('Missing updated profile');
+        currentUser = data.user;
+        chosenAvatar = changes.avatar_url;
+        $('memberAvatar').src = chosenAvatar;
+        clearPreview();
+        status.textContent = t('Profil enregistré !', 'Profile saved!');
+        renderAvatars();
+      });
+    } catch {
+      status.textContent = t('Le profil n’a pas pu être enregistré.', 'Unable to save your profile.');
+    } finally {
+      save.disabled = false;
+    }
+  };
+  $('memberSignOut').onclick = async () => {
+    await db.auth.signOut();
+    currentUser = null;
+    modal.close();
+    refreshButton();
+  };
+  $('deleteMemberAccount').onclick = async () => {
+    if (!currentUser || !confirm(t('Supprimer définitivement ton compte et tes données ? Cette action ne peut pas être annulée.', 'Permanently delete your account and data? This cannot be undone.'))) return;
+    const {error} = await db.functions.invoke('delete-account');
+    if (error) {
+      const status = $('memberStatus');
+      status.textContent = t('La suppression du compte est indisponible.', 'Account deletion is unavailable.');
+      status.scrollIntoView({block: 'nearest'});
+      return;
+    }
+    await db.auth.signOut();
+    currentUser = null;
+    modal.close();
+    refreshButton();
+    alert(t('Ton compte a été supprimé.', 'Your account was deleted.'));
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) updatePoints();
+    visibleSince = document.hidden ? null : Date.now();
+  });
+  setInterval(updatePoints, interval);
+  db.auth.onAuthStateChange((event, session) => {
+    const id = session?.user?.id || null;
+    if (sessionUserId !== id) {
+      sessionUserId = id;
+      visibleSince = document.hidden ? null : Date.now();
+      setTimeout(refreshButton, 0);
+    }
+    if (event === 'SIGNED_OUT' && modal.open) {
+      currentUser = null;
+      modal.close();
+    }
+  });
+  window.addEventListener('dc-points-changed', async () => {
+    if (!modal.open || pointsBusy) return;
+    const {data: {user}} = await db.auth.getUser();
+    if (user && modal.open && currentUser?.id === user.id) {
+      currentUser = user;
+      renderAvatars();
+    }
+  });
+  translate();
+  window.addEventListener('dicopets-favorites-changed', event => {
+    if (!currentUser || !event.detail) return;
+    currentUser = {...currentUser, user_metadata: {...currentUser.user_metadata, favorite_breeds: event.detail}};
+    renderFavorites(event.detail);
+  });
 })();
 /* Apparence fixe : l'ancienne couleur personnelle sombre est réinitialisée. */
 (() => {
@@ -78,25 +473,35 @@
 })();
 
 
-/* Boîte de réception : suppression immédiate et affichage Safari. */
-(() => {
-  const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
-  document.head.insertAdjacentHTML('beforeend','<style>.member-modal{align-items:flex-start!important;overflow-y:auto;-webkit-overflow-scrolling:touch}.member-box{margin:20px auto;max-height:calc(100vh - 40px)!important;max-height:calc(100dvh - 40px)!important;-webkit-overflow-scrolling:touch;overflow-y:auto!important;overflow-x:hidden}.member-inbox,#memberNotifications{width:100%;max-width:100%;min-width:0}.member-notification{display:block!important;box-sizing:border-box;width:100%;max-width:100%;overflow-wrap:anywhere;word-break:break-word;white-space:normal}</style>');
-  const checkbox=document.getElementById('memberAutoDelete');
-  if(!checkbox)return;
-  checkbox.addEventListener('change',async()=>{
-    const {data:{user}}=await db.auth.getUser();if(!user)return;
-    await db.auth.updateUser({data:{auto_delete_notifications:checkbox.checked}});
-    if(!checkbox.checked)return;
-    const {error}=await db.from('notifications').delete().eq('destinataire_id',user.id).eq('lu',false);
-    if(!error){const area=document.getElementById('memberNotifications');if(area)area.innerHTML='<p class="member-status">Aucune notification pour le moment.</p>';const badge=document.querySelector('.notification-badge');badge?.remove()}
-  });
-})();
-
 /* Badges visibles dans l'espace membre. */
 (() => {
   const db=window.supabase?.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
-  const labels={world:['🌍','Explorateur du monde'],finder:['✨','Mon cheval idéal'],breed:['🐴','Passionné de races'],quiz:['🏆','Quiz terminé']};
-  async function render(){const box=document.querySelector('#memberBadges .member-badge-list');if(!box)return;const local=JSON.parse(localStorage.getItem('dcBadges')||'[]');let saved=[];if(db){const {data}=await db.auth.getUser();saved=Array.isArray(data.user?.user_metadata?.badges)?data.user.user_metadata.badges:[]}const list=[...new Set([...saved,...local])];box.innerHTML=list.length?list.map(k=>labels[k]?`<span class="member-badge">${labels[k][0]} ${labels[k][1]}</span>`:'').join(''):'<span class="member-status">Aucun badge pour le moment.</span>'}
+  const labels = {
+    world: ['🌍 Explorateur du monde', '🌍 World explorer'],
+    finder: ['✨ Mon cheval idéal', '✨ My ideal horse'],
+    breed: ['🐴 Passionné de races', '🐴 Breed enthusiast'],
+    quiz: ['🏆 Quiz terminé', '🏆 Quiz complete']
+  };
+  async function render() {
+    const box = document.querySelector('#memberBadges .member-badge-list');
+    if (!box) return;
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem('dcBadges') || '[]'); } catch {}
+    const result = await db?.auth.getUser();
+    const saved = result?.data.user?.user_metadata?.badges;
+    const keys = new Set([...(Array.isArray(saved) ? saved : []), ...(Array.isArray(local) ? local : [])]);
+    const en = document.documentElement.lang.startsWith('en');
+    box.replaceChildren();
+    for (const key of keys) {
+      if (!Object.hasOwn(labels, key)) continue;
+      const badge = document.createElement('span');
+      badge.className = 'member-badge';
+      badge.textContent = labels[key][en ? 1 : 0];
+      box.append(badge);
+    }
+    if (!box.childElementCount) box.textContent = en ? 'No badges yet.' : 'Aucun badge pour le moment.';
+  }
   window.addEventListener('dc-badges-changed',render);document.getElementById('topVisitorAccess')?.addEventListener('click',()=>setTimeout(render,80));render();
+  window.addEventListener('dicopets-language-change', render);
+  document.getElementById('languageHero')?.addEventListener('change', () => setTimeout(render, 0));
 })();

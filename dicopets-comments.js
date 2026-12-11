@@ -57,5 +57,14 @@
     await load();like(card,articleId);
   }
   async function sync(force=false){document.querySelectorAll('.news-card[data-article-id]').forEach(card=>{if(force)card.querySelector('.official-comments')?.remove();mount(card)})}
-  const newsList=$('newsList');if(newsList)new MutationObserver(()=>sync()).observe(newsList,{childList:true});db.auth.onAuthStateChange(()=>setTimeout(()=>sync(true),0));window.addEventListener('dicopets-language-change',()=>setTimeout(()=>sync(true),0));sync();
+  const newsList=$('newsList');if(newsList)new MutationObserver(()=>sync()).observe(newsList,{childList:true});
+  let commenterProfile;
+  db.auth.onAuthStateChange((_event,session)=>{
+    const user=session?.user, metadata=user?.user_metadata;
+    const profile=JSON.stringify([user?.id, metadata?.pseudo, metadata?.avatar_url]);
+    if(profile===commenterProfile)return;
+    commenterProfile=profile;
+    setTimeout(()=>sync(true),0);
+  });
+  window.addEventListener('dicopets-language-change',()=>setTimeout(()=>sync(true),0));sync();
 })();
