@@ -39,6 +39,9 @@ function labels(){
 }
 async function changeAccount(user){
  const turn=++generation;account=user;items=[];$('albumPhoto').value='';$('albumCaption').value='';$('albumStatus').textContent='';host.hidden=!user;render();if(!user)return;
+ if(location.hash==='#album'||location.hash==='#calendrier'){
+  requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+ }
  try{const database=await storage;const owner=key();const loaded=await new Promise((resolve,reject)=>{const r=database.transaction('albums').objectStore('albums').get(owner);r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)});if(turn===generation){items=loaded;render()}}
  catch{if(turn===generation)$('albumStatus').textContent=t('Impossible de lire cet album sur cet appareil.','Unable to read this album on this device.')}
 }

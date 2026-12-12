@@ -104,6 +104,26 @@ body:has(#memberModal[open]) { overflow: hidden; }
 #memberModal summary::marker { color: #875517; }
 #memberModal summary:focus-visible { outline: 2px solid #875517; outline-offset: -2px; border-radius: 4px; }
 #memberModal .member-section-content { padding: 0 4px 16px; }
+#memberModal .member-notebooks { display: grid; gap: 8px; }
+#memberModal .member-notebooks > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 9px 12px;
+  border: 1px solid #e6d5b9;
+  border-radius: 10px;
+  background: #fffdf9;
+}
+#memberModal .member-notebooks h3 { flex: 1 0 7rem; }
+#memberModal .member-notebooks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #654018 !important;
+  text-underline-offset: 3px;
+  font-size: .875rem;
+}
 #memberModal button { box-shadow: none !important; transform: none !important; }
 #memberModal .btn {
   padding: 10px 15px;

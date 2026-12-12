@@ -12,7 +12,7 @@
   ];
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('member-area.css?v=20261211-member', document.currentScript.src).href;
+  style.href = new URL('member-area.css?v=20261212-notebooks', document.currentScript.src).href;
   document.head.append(style);
   const t = (fr, en) => document.documentElement.lang.startsWith('en') ? en : fr;
   document.body.insertAdjacentHTML('beforeend', `
@@ -41,6 +41,29 @@
           <p id="memberStatus" class="member-status" role="status"></p>
         </div>
         <div class="member-sections">
+          <details>
+            <summary data-member-en="My notebooks">Mes carnets</summary>
+            <div class="member-section-content member-notebooks">
+              <div>
+                <h3>DicoCheval</h3>
+                <a href="journal.html" data-member-en="Journal">Journal</a>
+                <a href="calendrier-cheval.html" data-member-en="Calendar">Calendrier</a>
+                <a href="journal.html#album" data-member-en="Album">Album</a>
+              </div>
+              <div>
+                <h3>DicoChien</h3>
+                <a href="journal-chien.html" data-member-en="Journal">Journal</a>
+                <a href="journal-chien.html#calendrier" data-member-en="Calendar">Calendrier</a>
+                <a href="journal-chien.html#album" data-member-en="Album">Album</a>
+              </div>
+              <div>
+                <h3>DicoChat</h3>
+                <a href="journal-chat.html" data-member-en="Journal">Journal</a>
+                <a href="journal-chat.html#calendrier" data-member-en="Calendar">Calendrier</a>
+                <a href="journal-chat.html#album" data-member-en="Album">Album</a>
+              </div>
+            </div>
+          </details>
           <details>
             <summary data-member-en="Avatars">Avatars</summary>
             <div class="member-section-content">

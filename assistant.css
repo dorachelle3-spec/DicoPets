@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f8f4ec; color: #3d291b; font: 1rem/1.55 Arial, sans-serif; }
+main { width: min(100% - 32px, 690px); margin: 28px auto 52px; }
+nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+a { color: #6f4214; text-underline-offset: 3px; }
+h1 { margin: 24px 0 5px; font: 700 clamp(2rem,7vw,3.2rem)/1.1 Georgia, serif; }
+h2 { font: 700 1.35rem/1.2 Georgia, serif; }
+.assistant-card { margin-top: 22px; padding: clamp(16px,4vw,30px); border: 1px solid #ddcdb6; border-radius: 18px; background: #fffdf9; }
+label { display: block; margin-bottom: 5px; font-weight: 700; }
+select, textarea, button { font: inherit; color: inherit; }
+select, textarea { padding: 8px 10px; border: 1px solid #bd9c72; border-radius: 8px; background: #fffdf9; }
+textarea { width: 100%; display: block; resize: vertical; }
+button { margin-top: 12px; border: 0; border-radius: 10px; padding: 10px 14px; background: #754613; color: #fffdf9; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .65; cursor: wait; }
+.hint { color: #624b37; }
+#answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+#answer:empty, #status:empty { display: none; }
+#answer:not(:empty) { padding: 12px 15px; border-radius: 10px; background: #f4ead9; }
+li + li { margin-top: 5px; }

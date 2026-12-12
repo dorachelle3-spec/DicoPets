@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Assistant DicoPets</title>
+  <meta name="robots" content="noindex,follow">
+  <link rel="stylesheet" href="assistant.css?v=20261212">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="assistant.js?v=20261212" defer></script>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="./" data-en="← DicoPets home">← Accueil DicoPets</a>
+      <select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option></select>
+    </nav>
+    <h1>Assistant DicoPets</h1>
+    <p data-en="Find a guide about horses, dogs or cats.">Trouve un guide sur les chevaux, les chiens ou les chats.</p>
+    <section class="assistant-card">
+      <label for="world" data-en="Choose an animal">Choisis un animal</label>
+      <select id="world">
+        <option value="horse" data-en="Horse">Cheval</option>
+        <option value="dog" data-en="Dog">Chien</option>
+        <option value="cat" data-en="Cat">Chat</option>
+      </select>
+      <form id="question-form" hidden>
+        <p class="hint" data-en="AI preview. Your question is sent to OpenAI. Keep personal information out of your message.">Aperçu IA. Ta question est envoyée à OpenAI. Évite d’inclure des renseignements personnels.</p>
+        <label for="question" data-en="Your question">Ta question</label>
+        <textarea id="question" maxlength="500" rows="3" required></textarea>
+        <button type="submit" data-en="Ask the assistant">Poser ma question</button>
+      </form>
+      <p id="status" class="hint" role="status"></p>
+      <div id="answer" aria-live="polite"></div>
+      <a id="sign-in" href="index.html?createAccount=1" data-en="Sign in to DicoPets" hidden>Me connecter à DicoPets</a>
+      <h2 data-en="Explore the guides">Explorer les guides</h2>
+      <ul id="guides"></ul>
+      <noscript><p><a href="races.html">DicoCheval</a> · <a href="dicochien.html">DicoChien</a> · <a href="dicochat.html">DicoChat</a></p></noscript>
+    </section>
+  </main>
+</body>
+</html>
