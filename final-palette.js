@@ -245,10 +245,6 @@
   const root = new URL('.', document.currentScript.src);
   const glassStyle = document.createElement('link');
   glassStyle.rel = 'stylesheet';
-  glassStyle.href = new URL('liquid-glass.css?v=20261211', root).href;
+  glassStyle.href = new URL('liquid-glass.css?v=20261212', root).href;
   document.head.append(glassStyle);
-  const glass = document.createElement('script');
-  glass.type = 'module';
-  glass.src = new URL('liquid-glass.js?v=20261211', root).href;
-  document.head.append(glass);
 })();

@@ -7,6 +7,16 @@
     section.innerHTML='<div class="wrap"><article class="home-preview"><div class="preview-photo"><img src="'+image+'" alt="'+alt+'"></div><div class="preview-copy"><p class="preview-kicker">À découvrir</p><h2>'+title+'</h2><p>'+text+'</p><div class="preview-action-row"><a class="preview-link" href="'+target+'">Voir la rubrique <b>→</b></a><span class="preview-note">'+note+'</span></div></div></article></div>';
   };
   const links=()=>{const map={'#races':'races.html?v=20260729-cards','#eq-cheval':'equipement-cheval.html','#eq-cavalier':'equipement-cavalier.html'};document.querySelectorAll('.nav a').forEach(a=>{if(map[a.getAttribute('href')])a.href=map[a.getAttribute('href')]})};
+  function groupPreviews() {
+    if (document.querySelector('.horse-guide-grid')) return;
+    const cards = [...document.querySelectorAll('main > [data-previewed]')];
+    if (cards.length < 6) return;
+    const section = document.createElement('section');
+    section.className = 'wrap horse-guide-grid';
+    section.setAttribute('aria-label', document.documentElement.lang.startsWith('en') ? 'Equestrian guides' : 'Guides équestres');
+    document.querySelector('main > .hero').after(section);
+    section.append(...cards);
+  }
   document.head.insertAdjacentHTML('beforeend',`<style>
 .home-preview{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:stretch;max-width:920px;margin-inline:auto;overflow:hidden;border:1px solid #d7ded4;border-radius:15px;background:#fffefb;box-shadow:0 6px 16px #18332812;transition:box-shadow .22s ease,transform .22s ease}.home-preview:hover{transform:translateY(-2px);box-shadow:0 11px 24px #18332820}.preview-photo{height:172px;background:#e9eee7;overflow:hidden}.preview-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}.home-preview:hover .preview-photo img{transform:scale(1.025)}.preview-copy{padding:20px 26px 18px;min-width:0}.home-preview h2{margin:0 0 5px;color:#203d32;font-size:clamp(25px,3vw,34px)}.home-preview p{margin:0 0 14px;max-width:620px;color:#4e675b;font-size:14px;line-height:1.45}.preview-kicker{font-size:9px!important;font-weight:900;letter-spacing:.15em;text-transform:uppercase;color:#af7d34!important;margin-bottom:6px!important}.preview-action-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.preview-link{display:inline-flex;align-items:center;gap:9px;border:1px solid #244638;background:#244638;color:#fff!important;text-decoration:none;font-size:12px;font-weight:800;padding:9px 14px 9px 16px;border-radius:999px;box-shadow:0 4px 10px #18332820;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}.preview-link:hover{transform:translateY(-1px);background:#b18442;box-shadow:0 7px 14px #9d733832}.preview-link b{font-size:16px;line-height:.8}.preview-note{font-size:11px;color:#6e7c73;font-weight:700}@media(max-width:650px){.home-preview{grid-template-columns:1fr;max-width:440px}.preview-photo{height:150px}.preview-copy{padding:18px}.home-preview h2{font-size:27px}}</style>`);
   let attempts=0;const render=()=>{
@@ -17,6 +27,6 @@
     preview('mieux-comprendre','Comparer et comprendre','Compare deux races, prépare une adoption et découvre les signaux du cheval à observer.','compagnon.html?univers=horse','assets/companion-horse-pixabay.png','Poney au bord de l’eau','Mieux connaître');
     preview('eq-cheval','Équipement du cheval','Découvre les équipements classique et western grâce aux photos et aux explications.','equipement-cheval.html','assets/equip-cheval-classique-user.png','Cheval équipé pour l’équitation classique','Bien s’équiper');
     preview('eq-cavalier','Équipement de la cavalière','Repère les indispensables pour monter confortablement et en toute sécurité.','equipement-cavalier.html','assets/equip-cavaliere-classique-2.png','Cavalière équipée pour l’équitation classique','Monter en sécurité');
-    links();if(++attempts<8)setTimeout(render,400);
+    links();groupPreviews();if(++attempts<8)setTimeout(render,400);
   };setTimeout(render,300);
 })();

@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="DicoPets : guides clairs sur les chevaux, les chiens et les chats — races, soins, équipement, comportement et outils pratiques."><meta name="robots" content="index,follow"><meta name="googlebot" content="index,follow,max-image-preview:large"><meta name="author" content="Rachelle Do">
   <meta name="theme-color" content="#173b30"><link rel="manifest" href="manifest.webmanifest?v=20260817"><link rel="apple-touch-icon" sizes="180x180" href="/DicoPets/icon-dicopets-v2.png"><link rel="apple-touch-icon-precomposed" href="/DicoPets/icon-dicopets-v2.png"><link rel="icon" href="/DicoPets/favicon.ico" sizes="any"><link rel="stylesheet" href="mobile-fixes.css?v=20260823-stable">
-  <title>DicoPets</title><link rel="canonical" href="https://dorachelle3-spec.github.io/DicoPets/"><meta property="og:title" content="DicoPets"><meta property="og:site_name" content="DicoPets"><meta name="twitter:card" content="summary"><meta property="og:description" content="Des guides pour mieux connaître les chevaux, les chiens et les chats."><meta property="og:type" content="website"><meta property="og:url" content="https://dorachelle3-spec.github.io/DicoPets/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DicoPets","url":"https://dorachelle3-spec.github.io/DicoPets/","description":"Guides clairs sur les chevaux, les chiens et les chats : races, soins, équipement, comportement et outils pratiques."}</script>
+  <title>DicoPets — Guides sur les chevaux, les chiens et les chats</title>
+  <link rel="canonical" href="https://dorachelle3-spec.github.io/DicoPets/">
+  <meta property="og:title" content="DicoPets — Guides sur les chevaux, les chiens et les chats">
+  <meta property="og:site_name" content="DicoPets">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:description" content="Des guides pour mieux connaître les chevaux, les chiens et les chats.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dorachelle3-spec.github.io/DicoPets/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DicoPets","url":"https://dorachelle3-spec.github.io/DicoPets/","description":"Guides clairs sur les chevaux, les chiens et les chats : races, soins, équipement, comportement et outils pratiques."}</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{--forest:#173b30;--forest-2:#245747;--gold:#b88a44;--gold-light:#f3dfb8;--cream:#f7f3e9;--paper:#fffdf8;--ink:#18352c;--muted:#60746a;--line:#d7dfd5}
@@ -23,7 +31,7 @@
 <body>
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="index.html">Dico<span>Pets</span></a>
+      <a class="brand" href="./">Dico<span>Pets</span></a>
       <div class="top-actions">
         <a href="https://discord.gg/wVpQHHZUE7" target="_blank" rel="noopener" data-fr="Rejoindre la communauté" data-en="Join the community">Rejoindre la communauté</a>
         <select class="language" id="language" aria-label="Langue"><option value="fr">Français</option><option value="en">English</option></select>
@@ -34,12 +42,14 @@
   <nav class="nav"><div class="wrap"><a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a><a href="#univers" data-fr="Nos univers" data-en="Our worlds">Nos univers</a><a href="#actualite" data-fr="Actualités" data-en="News">Actualités</a></div></nav>
 
   <main>
-    <section class="hero" id="accueil">
+    <section class="hero hero-with-photo" id="accueil">
       <div class="wrap">
-        <p class="eyebrow" data-fr="Bienvenue sur DicoPets" data-en="Welcome to DicoPets">Bienvenue sur DicoPets</p>
-        <h1 data-fr="Mieux connaître les animaux." data-en="Get to know animals better.">Mieux connaître les animaux.</h1>
-        <p class="hero-lead" data-fr="Explore les chevaux, les chiens et les chats à ton rythme." data-en="Explore horses, dogs and cats at your own pace.">Explore les chevaux, les chiens et les chats à ton rythme.</p>
-        <div class="hero-actions"><a class="button" href="#univers" data-fr="Explorer les univers ↓" data-en="Explore the worlds ↓">Explorer les univers ↓</a></div>
+        <div class="hero-photo-copy">
+          <h1>DicoPets</h1>
+          <p class="hero-lead" data-fr="Des guides sur les chevaux, les chiens et les chats, à explorer à ton rythme." data-en="Guides to horses, dogs and cats, to explore at your own pace.">Des guides sur les chevaux, les chiens et les chats, à explorer à ton rythme.</p>
+          <div class="hero-actions"><a class="button" href="#univers" data-fr="Explorer les univers ↓" data-en="Explore the worlds ↓">Explorer les univers ↓</a></div>
+        </div>
+        <img class="hero-photo" src="assets/hero-dicocheval.png" alt="">
       </div>
     </section>
 
@@ -88,6 +98,6 @@
   <script>document.getElementById('openMemberFromAccount')?.addEventListener('click',event=>{event.preventDefault();document.getElementById('accountModal')?.classList.remove('open');document.getElementById('topVisitorAccess')?.click()});</script>
   <script>if(new URLSearchParams(location.search).get('createAccount')==='1')document.getElementById('accountButton')?.click();</script>
   <script src="pwa.js?v=20260811"></script>
-<script src="touch-fix.js?v=20260823-native"></script><script src="modern-ui.js?v=20260825-modern2"></script><script src="final-palette.js?v=20261211-glass"></script><link rel="stylesheet" href="home-calm.css?v=20261211">
+<script src="touch-fix.js?v=20260823-native"></script><script src="modern-ui.js?v=20260825-modern2"></script><script src="final-palette.js?v=20261212-contrast"></script><link rel="stylesheet" href="home-calm.css?v=20261212">
 </body>
 </html>

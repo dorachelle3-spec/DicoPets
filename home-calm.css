@@ -5,7 +5,7 @@ body[data-site-page="index.html"] main :is(.world-card,.news-card):hover{transfo
 body[data-site-page="index.html"] main .button{box-shadow:none!important}
 
 body[data-site-page="index.html"] .hero{
-  background:linear-gradient(90deg,#f8f0e3 0%,#f8f0e3 38%,rgba(248,240,227,.84) 62%,rgba(248,240,227,.26) 100%),url("assets/hero-dicocheval.png") right center/cover no-repeat!important;
+  background:#f8f0e3!important;
   border-bottom:1px solid #e7d7bd!important;
 }
 body[data-site-page="index.html"] .hero::after{display:none}
@@ -73,7 +73,6 @@ body[data-site-page="index.html"] footer #ownerButton{padding:0;border:0!importa
   body[data-site-page="index.html"] .world-copy h3{font-size:23px}
 }
 @media(max-width:650px){
-  body[data-site-page="index.html"] .hero{background:linear-gradient(90deg,rgba(248,240,227,.97),rgba(248,240,227,.83)),url("assets/hero-dicocheval.png") right center/cover no-repeat!important}
   body[data-site-page="index.html"] .hero .wrap{padding-top:52px;padding-bottom:55px}
   body[data-site-page="index.html"] .hero h1{font-size:clamp(38px,10vw,50px)!important}
   body[data-site-page="index.html"] .dicopets-search{padding-top:22px!important}

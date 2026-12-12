@@ -1,13 +1,13 @@
 :root[data-final-palette="gold"] {
   --glass-text: #3d291b;
   --glass-muted: #624b37;
-  --glass-edge: #d9c6aa;
-  --glass-surface: linear-gradient(155deg, #fffdf9f5, #f8eddded);
-  --glass-shadow: inset 0 1px 0 #fff, 0 8px 26px #6949210c;
+  --glass-edge: #ddcdb6;
+  --glass-surface: #fffdf9;
+  --glass-shadow: 0 2px 8px #6949210b;
 }
 
 html[data-final-palette="gold"] body {
-  background: radial-gradient(ellipse at 92% 0, #ebd5b1 0, transparent 35rem), #f6efe3 !important;
+  background: #f8f4ec !important;
 }
 
 [data-final-palette] body::before { display: none; }
@@ -41,49 +41,6 @@ html[data-final-palette="gold"] body {
 }
 [data-final-palette] body :is(.card,.tool,.tool-card,.world-card,.news-card,.credit,.equip-card):hover { transform: none; }
 
-.glass-scene {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-  isolation: isolate;
-}
-.glass-scene-anchor { position: relative; }
-.glass-scene-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
-img.glass-scene-backdrop { object-fit: cover; object-position: center 45%; }
-div.glass-scene-backdrop { background: linear-gradient(135deg,#fdf2dd,#d8b77d 70%,#fff8e9); }
-.glass-lens {
-  position: absolute;
-  inset-inline-end: 14%;
-  top: 23%;
-  width: min(34%, 206px);
-  height: 48%;
-  border-radius: 26px;
-  border: 1px solid #fff8;
-  background: #fff4da38;
-  box-shadow: inset 0 1px 3px #fffb;
-  backdrop-filter: blur(3px);
-}
-.glass-lens.glass-lens-ready { background: transparent; backdrop-filter: none; }
-
-/* Contain the decorative canvas outside the text and interactive elements. */
-[data-final-palette] :is(.hero,.page-hero):has(> .glass-scene) { position: relative; isolation: isolate; }
-:is(.hero,.page-hero) > .glass-scene {
-  z-index: -1;
-  mask-image: linear-gradient(90deg, transparent 46%, #000 78%);
-}
-.hero .glass-lens { inset-inline-end: 9%; }
-.glass-scene:not(:is(.hero,.page-hero) > .glass-scene) {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto auto;
-  width: min(34vw, 360px);
-  height: 180px;
-  opacity: .28;
-  mask-image: linear-gradient(145deg,transparent 16%,#000 58%,transparent 95%);
-}
-
 body:is([data-site-page="index.html"],[data-site-page="dicocheval.html"],[data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero {
   border-bottom: 1px solid var(--glass-edge) !important;
 }
@@ -93,14 +50,13 @@ body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .her
   overflow: hidden;
   min-height: 0;
   padding: clamp(56px,8vw,108px) 0;
-  background: linear-gradient(90deg,#f9f0e2 0%,#f9f0e2 42%,#f9f0e2bb 65%,#f9f0e233 100%),var(--universe-photo) center 46%/cover no-repeat !important;
+  background: #f8f0e3 !important;
 }
 body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero :is(h1,p) {
   color: var(--glass-text) !important;
   max-width: min(530px,52%);
 }
 body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero .eyebrow { color: #81501a !important; }
-body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) img.glass-scene-backdrop { object-position: center 46%; }
 body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero h1 {
   font-size: clamp(3rem,7vw,5rem);
   margin-block: 0 .24em;
@@ -162,12 +118,7 @@ body[data-site-page="dicochat.html"] .journal a { background: #875517 !important
 body[data-site-page="dicochien.html"] .breed-door a { color: #fffaf1 !important; background: #875517 !important; }
 
 @media (max-width: 720px) {
-  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero {
-    background: linear-gradient(90deg,#f9f0e2fa,#f9f0e2cf),var(--universe-photo) center/cover no-repeat !important;
-  }
   body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero :is(h1,p) { max-width: 100%; }
-  body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .hero > .glass-scene { opacity: .25; }
-  .hero .glass-lens { width: min(27%, 206px); }
   body:is([data-site-page="dicochien.html"],[data-site-page="dicochat.html"]) .tool-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 440px) {
@@ -176,4 +127,141 @@ body[data-site-page="dicochien.html"] .breed-door a { color: #fffaf1 !important;
 }
 @media (prefers-reduced-transparency: reduce) {
   [data-final-palette] body :is(.nav,.controls,.top,.topbar) { background: #fff8ee !important; backdrop-filter: none; }
+}
+
+/* Keep photography separate from text on the four landing pages. */
+html[data-final-palette] body .hero.hero-with-photo {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #f8f0e3 !important;
+  border-bottom: 1px solid var(--glass-edge);
+}
+html[data-final-palette] body .hero.hero-with-photo::after { content: none; }
+html[data-final-palette] body .hero-with-photo .wrap {
+  display: grid;
+  grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(20px,4vw,56px);
+  padding: clamp(28px,5vw,62px) 0;
+}
+.hero-photo-copy { min-width: 0; }
+html[data-final-palette] body .hero-with-photo :is(h1,p) { color: var(--glass-text) !important; max-width: 100%; }
+html[data-final-palette] body .hero-with-photo h1 { font-size: clamp(2.65rem,6vw,4.6rem) !important; line-height: 1.04 !important; }
+.hero-with-photo .hero-photo {
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  display: block;
+}
+body[data-site-page="dicocheval.html"] .hero-photo,
+body[data-site-page="index.html"] .hero-photo { object-position: 65% 34%; }
+
+html[data-final-palette] body :is(.official-badge,.role-owner,.owner-badge) {
+  background: #f1dfbd !important;
+  color: #513516 !important;
+}
+html[data-final-palette] body :is(.sheet,.modal) .ideal-master {
+  background: #f4ebdd !important;
+  color: #3d291b !important;
+  border: 1px solid var(--glass-edge) !important;
+}
+html[data-final-palette] body .ideal-master :is(h3,p,strong,span,small) { color: #3d291b !important; }
+html[data-final-palette] body .ideal-master-grid > div { background: #fffdf9 !important; border-color: var(--glass-edge) !important; }
+html[data-final-palette] body :is(.sheet,.modal) :is(.detail,.fact,.quality) { background: #f8f0e4 !important; border-color: var(--glass-edge) !important; }
+html[data-final-palette] body :is(.sheet,.modal) :is(.detail,.fact,.quality) :is(strong,span,p,small) { color: #3d291b !important; }
+html[data-final-palette] body :is(.photo-panel,.page-hero,.cover) { background: #583b23 !important; }
+html[data-final-palette] body :is(.photo-panel,.page-hero,.cover) :is(h1,h2,h3,p,strong,span,small):not(.button *) { color: #fffaf1 !important; }
+html[data-final-palette] body :is(footer,.footer,.site-footer,.bar,.book-spine) { background: #513721 !important; }
+html[data-final-palette] body :is(.book-spine,.journal-link,.equestrian-tool .tool-mark) { background-image: none !important; }
+html[data-final-palette] body :is(.preview-link,.journal-link,.hero .credit-btn,.filters button.on,.tabs button.on,.subnav button.active,.equestrian-tool .tool-mark) {
+  background: #88551e !important;
+  color: #fffaf1 !important;
+  box-shadow: none !important;
+}
+html[data-final-palette] body :is(.preview-link,.journal-link,.hero .credit-btn,.filters button.on,.tabs button.on,.subnav button.active):hover { background: #6f4214 !important; color: #fffaf1 !important; }
+html[data-final-palette] body :is(.news-section,.dicopets-search,.intro,.tint,.rose) { background: #f8f4ec !important; }
+html[data-final-palette] body :is(.credits-grid,.grid,.cards,.world-grid) :is(.card,.tool,.world-card) { min-width: 0; }
+
+@media(max-width: 700px) {
+  html[data-final-palette] body .hero-with-photo .wrap { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .hero-with-photo .hero-photo { aspect-ratio: 16 / 7; }
+}
+
+/* DicoCheval keeps its tools and articles in a shorter, predictable layout. */
+body.dicocheval-page > .top,
+body.dicocheval-page > header.wrap { display: none; }
+body.dicocheval-page #dicopetsGlobalBar { background: #fffaf2 !important; gap: 5px; }
+body.dicocheval-page #dicopetsGlobalBar :is(a,select) {
+  color: #513516 !important;
+  background: transparent !important;
+  border: 1px solid var(--glass-edge) !important;
+  padding: 7px 11px !important;
+  margin: 0;
+}
+body.dicocheval-page .nav { position: relative; overflow: visible; z-index: 28; }
+body.dicocheval-page .nav .wrap {
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+body.dicocheval-page .horse-nav-more { position: relative; order: 1; }
+body.dicocheval-page .horse-nav-more summary {
+  padding: 10px 13px;
+  cursor: pointer;
+  font-size: .875rem;
+  font-weight: 700;
+  color: #513516;
+}
+body.dicocheval-page .horse-nav-more > div {
+  position: absolute;
+  inset-inline-end: 0;
+  min-width: max-content;
+  max-height: min(60vh,25rem);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: #fffdf9;
+  box-shadow: 0 8px 24px #51351624;
+}
+body.dicocheval-page .horse-nav-more a { display: block; }
+body.dicocheval-page .hero-with-photo .credit-btn { display: none !important; }
+body.dicocheval-page .pet-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+body.dicocheval-page main > .section { padding: clamp(26px,4vw,44px) 0 !important; background: #f8f4ec !important; }
+body.dicocheval-page main .head { margin-bottom: 16px; }
+body.dicocheval-page main .head h2 { font-size: clamp(1.8rem,4vw,2.65rem); }
+body.dicocheval-page .horse-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  padding: 26px 0 8px;
+}
+body.dicocheval-page .horse-guide-grid > .section { min-width: 0; padding: 0 !important; background: transparent !important; }
+body.dicocheval-page .horse-guide-grid > .section > .wrap { width: 100% !important; max-width: none !important; padding: 0; }
+body.dicocheval-page .horse-guide-grid .home-preview {
+  grid-template-columns: 1fr;
+  height: 100%;
+  border-radius: 15px !important;
+  background: #fffdf9 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.dicocheval-page .horse-guide-grid .preview-photo { height: 124px; }
+body.dicocheval-page .horse-guide-grid .preview-copy { padding: 15px; display: flex; flex-direction: column; align-items: flex-start; }
+body.dicocheval-page .horse-guide-grid .preview-copy h2 { font-size: clamp(1.22rem,2vw,1.55rem); }
+body.dicocheval-page .horse-guide-grid .preview-action-row { margin-top: auto; }
+body.dicocheval-page .horse-guide-grid :is(.preview-kicker,.preview-note) { display: none; }
+body.dicocheval-page :is(.dc-reveal,.dc-reveal-item,.modern-reveal) { opacity: 1 !important; transform: none !important; }
+body.dicocheval-page :is(.quiz,.cost,.care > div,.equestrian-tool) { background: #fffdf9 !important; color: #3d291b !important; border: 1px solid var(--glass-edge); box-shadow: none !important; }
+body.dicocheval-page :is(.quiz,.cost,.care > div) :is(h2,h3,p,li,small,b,strong,label,span):not(button *) { color: #3d291b !important; }
+
+@media(max-width: 760px) {
+  body.dicocheval-page .horse-guide-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 430px) {
+  body.dicocheval-page .horse-guide-grid { grid-template-columns: minmax(0,1fr); }
+  body.dicocheval-page .horse-nav-more[open] { flex-basis: 100%; text-align: center; }
+  body.dicocheval-page .horse-nav-more > div { position: static; text-align: start; }
 }

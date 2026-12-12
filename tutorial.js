@@ -16,5 +16,4 @@
   function start(){if(layer)return;index=0;layer=document.createElement('div');layer.className='tutorial-layer';card=document.createElement('aside');card.className='tutorial-card';document.body.append(layer,card);show()}
   const restart=document.createElement('button');restart.type='button';restart.className='btn tutorial-restart';restart.title='Rejouer le tutoriel';restart.setAttribute('aria-label','Rejouer le tutoriel');restart.textContent='?';restart.onclick=start;document.body.append(restart);
   window.startDicoChevalTutorial=start;
-  if(!localStorage.getItem('dicochevalTutorialDone'))setTimeout(start,700);
 })();
