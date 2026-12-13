@@ -50,7 +50,14 @@
   function makeLink(label, url) {
     const link = document.createElement('a');
     link.href = url;
-    link.textContent = label;
+    if (/^https:\/\//.test(url)) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = label + ' ↗';
+      link.setAttribute('aria-label', label + t(' (nouvel onglet)', ' (new tab)'));
+    } else {
+      link.textContent = label;
+    }
     return link;
   }
 
