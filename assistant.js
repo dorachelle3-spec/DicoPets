@@ -4,6 +4,7 @@
   const world = $('world');
   const question = $('question');
   const answer = $('answer');
+  const answerShort = $('answer-short');
   const feedback = $('feedback');
   const feedbackText = $('feedback-text');
   const feedbackStatus = $('feedback-status');
@@ -11,6 +12,7 @@
   const t = (fr, en) => language.value === 'en' ? en : fr;
   const catalog = window.DicoPetsAssistantGuides;
   const faq = window.DicoPetsAssistantFaq;
+  const sentenceSegmenters = {};
   let previous = null;
   const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/œ/g, 'oe').replace(/æ/g, 'ae')
@@ -52,19 +54,54 @@
     return link;
   }
 
+  function splitAnswer(message) {
+    const blocks = message.split(/\n\n/);
+    const segmenter = typeof Intl.Segmenter === 'function' ? (sentenceSegmenters[language.value] ||= new Intl.Segmenter(language.value, {granularity: 'sentence'})) : null;
+    const segments = blocks.map(block => {
+      const first = segmenter?.segment(block).containing(0)?.segment.trim() || block.match(/^.*?[.!?]+(?=\s|$)/u)?.[0] || block;
+      return [first, block.slice(first.length).trim()];
+    });
+    // With two animals, show one sentence each. With three, keep the last in the details.
+    const short = segments.slice(0, 2).map(([first]) => first).join('\n\n');
+    const extra = segments.map(([first, rest], i) => {
+      if (i >= 2) return blocks[i];
+      const label = segments.length > 1 ? first.match(/^[^:\n]+ : /)?.[0] : '';
+      return rest ? (label || '') + rest : '';
+    }).filter(Boolean);
+    return {short, extra};
+  }
+
+  function clearAnswer() {
+    answerShort.textContent = '';
+    answer.querySelector('details')?.remove();
+    answer.hidden = true;
+  }
+
   function showAnswer(message, links = []) {
-    const paragraph = document.createElement('p');
-    paragraph.textContent = message;
-    paragraph.style.whiteSpace = 'pre-line';
-    answer.replaceChildren(paragraph);
-    if (!links.length) return;
+    // Don't hide health, food safety, or other important warnings behind a click.
+    const {short, extra} = links.length ? splitAnswer(message) : {short: message, extra: []};
+    answer.querySelector('details')?.remove();
+    answer.hidden = false;
+    answerShort.textContent = short;
+    if (!links.length && !extra.length) return;
+    const details = document.createElement('details');
+    details.className = 'answer-details';
+    const summary = document.createElement('summary');
+    summary.textContent = t('Voir les détails', 'See details');
+    details.append(summary);
+    for (const text of extra) {
+      const note = document.createElement('p');
+      note.textContent = text;
+      details.append(note);
+    }
     const list = document.createElement('ul');
     for (const [label, url] of links) {
       const item = document.createElement('li');
       item.append(makeLink(label, url));
       list.append(item);
     }
-    answer.append(list);
+    if (links.length) details.append(list);
+    answer.append(details);
   }
 
   function reply(raw) {
@@ -128,9 +165,9 @@
       const title = general.title || directories[kind].slice(0, 2);
       showAnswer(t(...general.text), [[t(...title), general.route(kind)], ...namedLinks]);
     } else if (namedLinks.length) {
-      showAnswer(t('Voici les fiches DicoPets qui correspondent aux races de ta question.', 'Here are the DicoPets profiles for the breeds in your question.'), namedLinks);
+      showAnswer(t('J’ai trouvé : ', 'I found: ') + namedLinks.map(([name]) => name).join(', ') + '.', namedLinks);
     } else {
-      showAnswer(t('Je n’ai pas encore de réponse à cette question. Tu peux essayer un exemple, ou donner le nom de l’animal et le sujet qui t’intéresse.', 'I don’t have an answer for that yet. Try an example, or include the animal and the topic you want to know about.'));
+      showAnswer(t('Je n’ai pas encore de réponse. Essaie de préciser l’animal ou le sujet, par exemple « sommeil du chat ».', 'I don’t have an answer for that yet. Try naming the animal and topic, like “cat sleep.”'));
     }
   }
 
@@ -158,7 +195,7 @@
         item.append(makeLink(t(fr, en), url));
         return item;
       }));
-    answer.replaceChildren();
+    clearAnswer();
     feedback.hidden = true;
     feedback.open = false;
     feedbackText.value = '';

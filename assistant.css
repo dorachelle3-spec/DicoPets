@@ -15,11 +15,13 @@ button { margin-top: 12px; border: 0; border-radius: 10px; padding: 10px 14px; b
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .examples button { margin: 0; padding: 7px 10px; border: 1px solid #ddcdb6; background: #f8f0e4; color: #58371b; text-align: left; font-size: .875rem; }
 button:focus-visible, a:focus-visible { outline: 2px solid #875517; outline-offset: 3px; }
-#answer { overflow-wrap: anywhere; }
-#answer:empty { display: none; }
-#answer:not(:empty) { padding: 12px 15px; border-radius: 10px; background: #f4ead9; }
-#answer p { margin: 0; }
+#answer { overflow-wrap: anywhere; padding: 12px 15px; border-radius: 10px; background: #f4ead9; }
+#answer p { margin: 0; white-space: pre-line; }
 #answer ul { margin: 8px 0 0; padding-inline-start: 1.25rem; }
+.answer-details { margin-top: 8px; }
+.answer-details summary { width: fit-content; max-width: 100%; padding: 4px 0; color: #6f4214; font-weight: 700; cursor: pointer; }
+.answer-details summary:focus-visible { outline: 2px solid #875517; outline-offset: 3px; }
+#answer .answer-details p { margin-top: 6px; }
 .feedback { margin-top: 12px; }
 .feedback summary { width: fit-content; max-width: 100%; padding: 8px 0; color: #6f4214; font-weight: 700; cursor: pointer; }
 .feedback summary:focus-visible { outline: 2px solid #875517; outline-offset: 3px; }

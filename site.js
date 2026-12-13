@@ -73,8 +73,8 @@ function applyTopLanguage() {
   });
   const hero = document.querySelector('.hero-photo-copy');
   hero.querySelector('h1').textContent = 'DicoCheval';
-  hero.querySelector('.horse-brand-note').textContent = english ? 'The DicoPets horse guide' : 'L’univers équestre de DicoPets';
-  hero.querySelector('p:not(.horse-brand-note)').textContent = english ? 'Explore horse breeds, care and equestrian disciplines.' : 'Découvre les races, les soins et les disciplines équestres.';
+  hero.querySelector('.horse-brand-note').textContent = english ? 'The DicoPets horse guide' : 'Le guide des chevaux de DicoPets';
+  hero.querySelector('p:not(.horse-brand-note)').textContent = english ? 'Horse breeds, everyday care and styles of riding.' : 'Les races de chevaux, les soins et les façons de monter.';
   hero.querySelector('.btn').textContent = english ? 'Explore breeds' : 'Explorer les races';
   hero.querySelector('.button-secondary').textContent = english ? 'My equestrian journal' : 'Mon journal équestre';
   document.querySelector('.brand').innerHTML = 'Dico<span>Cheval</span>';

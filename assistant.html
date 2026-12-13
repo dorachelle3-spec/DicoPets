@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Assistant DicoPets</title>
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="assistant.css?v=20261213-feedback">
+  <link rel="stylesheet" href="assistant.css?v=20261213-express">
   <script src="breed-directory.js?v=20261213" defer></script>
   <script src="assistant-guides.js?v=20261213" defer></script>
   <script src="assistant-faq.js?v=20261213-simple" defer></script>
-  <script src="assistant.js?v=20261213-feedback" defer></script>
+  <script src="assistant.js?v=20261213-express" defer></script>
 </head>
 <body>
   <main>
@@ -18,7 +18,7 @@
       <select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option></select>
     </nav>
     <h1>Assistant DicoPets</h1>
-    <p data-en="Ask a quick question about horses, dogs or cats. Nothing is sent when you ask a question.">Pose une question sur les chevaux, les chiens ou les chats. Rien n’est envoyé quand tu poses une question.</p>
+    <p data-en="A question about a horse, dog or cat? Get the short answer first, then read more if you like. Your question stays on this page.">Une question sur un cheval, un chien ou un chat ? Lis d’abord la réponse courte, puis les détails si tu veux. Ta question reste sur cette page.</p>
     <section class="assistant-card">
       <label for="world" data-en="Choose an animal">Choisis un animal</label>
       <select id="world">
@@ -32,7 +32,7 @@
         <button type="submit" data-en="Ask the assistant">Poser ma question</button>
       </form>
       <div id="examples" class="examples" aria-label="Exemples / Examples"></div>
-      <div id="answer" role="status" aria-atomic="true"></div>
+      <div id="answer" hidden><p id="answer-short" role="status" aria-atomic="true"></p></div>
       <details id="feedback" class="feedback" hidden>
         <summary data-en="This doesn’t answer my question">Ça ne répond pas à ma question</summary>
         <div class="feedback-body">
