@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pourquoi un cheval hennit ? · DicoPets</title>
+  <link rel="stylesheet" href="assistant.css?v=20261213-no-examples">
+</head>
+<body>
+  <main>
+    <nav><a id="back" href="assistant.html?univers=horse">← Assistant DicoPets</a><a id="translate" href="?lang=en" lang="en">English</a></nav>
+    <article class="assistant-card">
+      <h1 id="title">Pourquoi un cheval hennit ?</h1>
+      <p id="explanation">Le hennissement sert notamment à garder le contact. Un cheval peut hennir pour signaler où il est ou appeler un compagnon qu’il ne voit plus.</p>
+      <h2 id="context-title">Regarde aussi ce qui se passe autour de lui</h2>
+      <p id="context">Un autre cheval vient de s’éloigner ? Le tien tend l’encolure et oriente ses oreilles dans sa direction ? Ces indices t’aident à comprendre le hennissement sans tirer de conclusion du son seul.</p>
+      <p><a id="guide" href="compagnon.html?univers=horse#signals">Voir les autres signaux du cheval</a></p>
+      <p><a id="source" href="https://extension.rutgers.edu/fs525" target="_blank" rel="noopener noreferrer">Source : Université Rutgers (en anglais) ↗</a></p>
+    </article>
+  </main>
+  <script>
+    const lang = new URLSearchParams(location.search).get('lang');
+    if (lang === 'en' || (lang !== 'fr' && localStorage.getItem('dicopetsLanguage') === 'en')) {
+      document.documentElement.lang = 'en';
+      document.title = 'Why does a horse whinny? · DicoPets';
+      const copy = {
+        back: '← DicoPets Assistant', translate: 'Français', title: 'Why does a horse whinny?',
+        explanation: 'Whinnying is one way horses stay in touch. A horse might whinny to signal where it is or call a companion it can no longer see.',
+        'context-title': 'Look at what’s happening around the horse, too',
+        context: 'Has another horse just moved away? Is your horse stretching its neck and pointing its ears in that direction? These clues help you interpret the whinny without relying on sound alone.',
+        guide: 'See more horse body language', source: 'Source: Rutgers University ↗'
+      };
+      for (const [id, label] of Object.entries(copy)) document.getElementById(id).textContent = label;
+      document.getElementById('back').href = 'assistant.html?univers=horse&lang=en';
+      const translate = document.getElementById('translate');
+      translate.href = '?lang=fr';
+      translate.lang = 'fr';
+    }
+  </script>
+</body>
+</html>

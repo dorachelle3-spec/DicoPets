@@ -49,7 +49,7 @@
 
   function makeLink(label, url) {
     const link = document.createElement('a');
-    link.href = url;
+    link.href = url === 'hennissement.html' ? `${url}?lang=${language.value}` : url;
     if (/^https:\/\//.test(url)) {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
