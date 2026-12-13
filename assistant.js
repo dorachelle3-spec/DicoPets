@@ -4,6 +4,9 @@
   const world = $('world');
   const question = $('question');
   const answer = $('answer');
+  const feedback = $('feedback');
+  const feedbackText = $('feedback-text');
+  const feedbackStatus = $('feedback-status');
   const labels = [...document.querySelectorAll('[data-en]')].map(el => [el, el.textContent]);
   const t = (fr, en) => language.value === 'en' ? en : fr;
   const catalog = window.DicoPetsAssistantGuides;
@@ -67,6 +70,10 @@
   function reply(raw) {
     const original = normalize(raw);
     if (!original) return;
+    feedback.open = false;
+    feedbackText.value = raw.trim();
+    feedbackStatus.textContent = '';
+    feedback.hidden = false;
     const text = understood(original);
     if (health.test(text) || healthContext.test(text)) {
       previous = null;
@@ -152,6 +159,10 @@
         return item;
       }));
     answer.replaceChildren();
+    feedback.hidden = true;
+    feedback.open = false;
+    feedbackText.value = '';
+    feedbackStatus.textContent = '';
     previous = null;
   }
 
@@ -165,9 +176,31 @@
     render();
   };
   world.onchange = render;
+  feedbackText.oninput = () => { feedbackStatus.textContent = ''; };
+  $('feedback-copy').onclick = async () => {
+    const text = feedbackText.value.trim();
+    if (!text) {
+      feedbackStatus.textContent = t('Écris une question à copier.', 'Enter a question to copy.');
+      feedbackText.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      if (feedback.open && feedbackText.value.trim() === text) feedbackStatus.textContent = t('Question copiée. Elle n’a pas été envoyée.', 'Question copied. It was not sent.');
+    } catch {
+      if (!feedback.open || feedbackText.value.trim() !== text) return;
+      feedbackText.focus();
+      feedbackText.select();
+      feedbackStatus.textContent = t('Texte sélectionné. Utilise la commande Copier de ton appareil.', 'Text selected. Use your device’s Copy command.');
+    }
+  };
   $('question-form').onsubmit = event => {
     event.preventDefault();
     if (!normalize(question.value)) {
+      feedback.hidden = true;
+      feedback.open = false;
+      feedbackText.value = '';
+      feedbackStatus.textContent = '';
       showAnswer(t('Écris une question ou choisis un exemple.', 'Write a question or choose an example.'));
       return;
     }

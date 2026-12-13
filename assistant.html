@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Assistant DicoPets</title>
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="assistant.css?v=20261213">
+  <link rel="stylesheet" href="assistant.css?v=20261213-feedback">
   <script src="breed-directory.js?v=20261213" defer></script>
   <script src="assistant-guides.js?v=20261213" defer></script>
   <script src="assistant-faq.js?v=20261213-simple" defer></script>
-  <script src="assistant.js?v=20261213-simple" defer></script>
+  <script src="assistant.js?v=20261213-feedback" defer></script>
 </head>
 <body>
   <main>
@@ -18,7 +18,7 @@
       <select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option></select>
     </nav>
     <h1>Assistant DicoPets</h1>
-    <p data-en="Ask a quick question about horses, dogs or cats. Answers include a source, and your question stays in your browser.">Pose une question simple sur les chevaux, les chiens ou les chats. Les réponses indiquent une source, et ta question reste dans ton navigateur.</p>
+    <p data-en="Ask a quick question about horses, dogs or cats. Nothing is sent when you ask a question.">Pose une question sur les chevaux, les chiens ou les chats. Rien n’est envoyé quand tu poses une question.</p>
     <section class="assistant-card">
       <label for="world" data-en="Choose an animal">Choisis un animal</label>
       <select id="world">
@@ -33,6 +33,19 @@
       </form>
       <div id="examples" class="examples" aria-label="Exemples / Examples"></div>
       <div id="answer" role="status" aria-atomic="true"></div>
+      <details id="feedback" class="feedback" hidden>
+        <summary data-en="This doesn’t answer my question">Ça ne répond pas à ma question</summary>
+        <div class="feedback-body">
+          <p id="feedback-help" data-en="You can edit your question to remove personal details, then copy it and share it on Discord if you want. Nothing is sent automatically.">Tu peux retirer les informations personnelles de ta question, puis la copier et la partager sur Discord si tu veux. Rien n’est envoyé automatiquement.</p>
+          <label for="feedback-text" data-en="Question to share">Question à partager</label>
+          <textarea id="feedback-text" rows="3" maxlength="500" aria-describedby="feedback-help"></textarea>
+          <div class="feedback-actions">
+            <button id="feedback-copy" type="button" data-en="Copy the question">Copier la question</button>
+            <a href="https://discord.gg/wVpQHHZUE7" target="_blank" rel="noopener noreferrer" data-en="Open the DicoPets Discord">Ouvrir le Discord DicoPets</a>
+          </div>
+          <p id="feedback-status" role="status"></p>
+        </div>
+      </details>
       <h2 data-en="Explore the guides">Explorer les guides</h2>
       <ul id="guides"></ul>
       <noscript><p><a href="races.html">DicoCheval</a> · <a href="dicochien.html">DicoChien</a> · <a href="dicochat.html">DicoChat</a></p></noscript>

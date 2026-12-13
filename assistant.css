@@ -20,4 +20,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #875517; outline-offs
 #answer:not(:empty) { padding: 12px 15px; border-radius: 10px; background: #f4ead9; }
 #answer p { margin: 0; }
 #answer ul { margin: 8px 0 0; padding-inline-start: 1.25rem; }
+.feedback { margin-top: 12px; }
+.feedback summary { width: fit-content; max-width: 100%; padding: 8px 0; color: #6f4214; font-weight: 700; cursor: pointer; }
+.feedback summary:focus-visible { outline: 2px solid #875517; outline-offset: 3px; }
+.feedback-body { margin-top: 5px; padding: 14px; border: 1px solid #ddcdb6; border-radius: 10px; background: #f8f0e4; }
+.feedback-body p { margin: 0 0 10px; }
+.feedback-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
+.feedback-actions button { margin: 0; }
+#feedback-status:not(:empty) { margin: 8px 0 0; }
+#feedback-status:empty { margin: 0; }
 li + li { margin-top: 5px; }
