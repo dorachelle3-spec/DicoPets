@@ -1,6 +1,34 @@
 /* Habillage commun DicoPets : moderne, léger et compatible tactile. */
 (() => {
   'use strict';
+  const siteRoot = new URL('.', document.currentScript?.src || location.href);
+  const assetRoot = new URL('assets/', siteRoot);
+  const defaultAvatar = new URL('avatar-0.png', assetRoot);
+  const unavailable = new URL('assets/image-unavailable.svg', siteRoot).href;
+  const avatarSelector = '.avatar, .member-avatar, .member-search-avatar, .dicopets-search-avatar, .comment-avatar img, .mention-choice img';
+  const retriedImages = new WeakMap();
+  function recoverImage(img) {
+    if (!(img instanceof HTMLImageElement) || !img.getAttribute('src')?.trim()) return;
+    const failed = new URL(img.currentSrc || img.src, siteRoot);
+    if (!['https:', 'http:'].includes(failed.protocol) || failed.href === unavailable) return;
+    if (img.matches(avatarSelector) && (failed.origin !== defaultAvatar.origin || failed.pathname !== defaultAvatar.pathname)) {
+      img.src = defaultAvatar.href;
+      return;
+    }
+    if (failed.href.startsWith(assetRoot.href) && !failed.searchParams.has('image-retry')) {
+      if (retriedImages.get(img) === failed.href) return;
+      retriedImages.set(img, failed.href);
+      failed.searchParams.set('image-retry', '20261213');
+      img.src = failed.href;
+      return;
+    }
+    img.src = unavailable;
+  }
+  document.addEventListener('error', event => recoverImage(event.target), true);
+  for (const img of document.images) {
+    if (img.complete && !img.naturalWidth) recoverImage(img);
+  }
+
   const style = document.createElement('style');
   style.id = 'dicopets-modern-ui';
   style.textContent = `
