@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Assistant DicoPets</title>
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="assistant.css?v=20261213-express">
+  <link rel="stylesheet" href="assistant.css?v=20261213-no-examples">
   <script src="breed-directory.js?v=20261213" defer></script>
   <script src="assistant-guides.js?v=20261213" defer></script>
   <script src="assistant-faq.js?v=20261213-sources" defer></script>
-  <script src="assistant.js?v=20261213-sources" defer></script>
+  <script src="assistant.js?v=20261213-no-examples" defer></script>
 </head>
 <body>
   <main>
@@ -31,7 +31,6 @@
         <textarea id="question" maxlength="500" rows="3" required></textarea>
         <button type="submit" data-en="Ask the assistant">Poser ma question</button>
       </form>
-      <div id="examples" class="examples" aria-label="Exemples / Examples"></div>
       <div id="answer" hidden><p id="answer-short" role="status" aria-atomic="true"></p></div>
       <details id="feedback" class="feedback" hidden>
         <summary data-en="This doesn’t answer my question">Ça ne répond pas à ma question</summary>

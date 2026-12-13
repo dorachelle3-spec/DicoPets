@@ -174,7 +174,7 @@
     } else if (namedLinks.length) {
       showAnswer(t('J’ai trouvé : ', 'I found: ') + namedLinks.map(([name]) => name).join(', ') + '.', namedLinks);
     } else {
-      showAnswer(t('Je n’ai pas encore de réponse. Essaie de préciser l’animal ou le sujet, par exemple « sommeil du chat ».', 'I don’t have an answer for that yet. Try naming the animal and topic, like “cat sleep.”'));
+      showAnswer(t('Je n’ai pas encore de réponse à cette question.', 'I don’t have an answer for that question yet.'));
     }
   }
 
@@ -183,18 +183,7 @@
     document.title = t('Assistant DicoPets', 'DicoPets Assistant');
     for (const [el, fr] of labels) el.textContent = t(fr, el.dataset.en);
     document.querySelector('h1').textContent = document.title;
-    question.placeholder = t('Ex. Pourquoi la queue de mon animal bouge ?', 'E.g. Why is my animal moving its tail?');
     const guides = catalog[world.value];
-    $('examples').replaceChildren(...[...faq[world.value].slice(0, 3), ...guides.slice(0, 2)].map(guide => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = t(...guide.example);
-      button.onclick = () => {
-        question.value = button.textContent;
-        reply(question.value);
-      };
-      return button;
-    }));
     $('guides').replaceChildren(...[directories[world.value], ...guides.map(guide => [...guide.title, guide.link])]
       .filter((entry, index, all) => all.findIndex(candidate => candidate[2] === entry[2]) === index)
       .map(([fr, en, url]) => {
@@ -245,7 +234,7 @@
       feedback.open = false;
       feedbackText.value = '';
       feedbackStatus.textContent = '';
-      showAnswer(t('Écris une question ou choisis un exemple.', 'Write a question or choose an example.'));
+      showAnswer(t('Écris ta question.', 'Enter your question.'));
       return;
     }
     reply(question.value);

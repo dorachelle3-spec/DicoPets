@@ -12,10 +12,8 @@ select, textarea { padding: 8px 10px; border: 1px solid #bd9c72; border-radius: 
 textarea { width: 100%; display: block; resize: vertical; }
 button { margin-top: 12px; border: 0; border-radius: 10px; padding: 10px 14px; background: #754613; color: #fffdf9; font-weight: 700; cursor: pointer; }
 #question-form { margin-top: 16px; }
-.examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-.examples button { margin: 0; padding: 7px 10px; border: 1px solid #ddcdb6; background: #f8f0e4; color: #58371b; text-align: left; font-size: .875rem; }
 button:focus-visible, a:focus-visible { outline: 2px solid #875517; outline-offset: 3px; }
-#answer { overflow-wrap: anywhere; padding: 12px 15px; border-radius: 10px; background: #f4ead9; }
+#answer { margin-top: 16px; overflow-wrap: anywhere; padding: 12px 15px; border-radius: 10px; background: #f4ead9; }
 #answer p { margin: 0; white-space: pre-line; }
 #answer ul { margin: 8px 0 0; padding-inline-start: 1.25rem; }
 .answer-details { margin-top: 8px; }
