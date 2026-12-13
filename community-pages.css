@@ -1,0 +1,20 @@
+summary { cursor: pointer; font-weight: 700; }
+.community-list { display: grid; gap: 14px; margin-top: 18px; }
+.community-list .assistant-card { margin: 0; }
+.community-head { display: flex; align-items: center; gap: 12px; }
+.community-head img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; background: #efdfc7; }
+.community-head p { margin: 0; }
+.community-head small { display: block; color: #694d37; }
+.community-text, .note-list p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.community-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.community-actions button { margin: 0; }
+.community-answer { border-inline-start: 3px solid #b68546; margin: 18px 0 0; padding: 8px 12px; background: #fbf3e5; }
+.community-answer h3, .community-answer p:last-child { margin: 0; }
+.community-answer .community-text { margin: 7px 0; }
+.note-list { display: grid; gap: 10px; margin: 0 0 18px; }
+.note-item { background: #fbf3e5; padding: 9px 12px; border-radius: 8px; }
+.note-item label { display: flex; align-items: baseline; gap: 9px; }
+.note-item details { margin-inline-start: 24px; }
+#preview { margin-top: 18px; }
+#preview .note-list { margin: 12px 0 0; }
+form select { max-width: 100%; margin-bottom: 12px; }

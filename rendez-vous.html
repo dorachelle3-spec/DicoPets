@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow"><title>Préparer un rendez-vous · DicoPets</title>
+  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=20261213">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="rendez-vous.js?v=20261213"></script>
+</head>
+<body><main>
+  <nav><a href="index.html">← DicoPets</a><a id="journal-link" href="journal.html">Retour au journal</a></nav>
+  <h1>Préparer un rendez-vous</h1>
+  <p>Choisis les notes à garder sous la main et écris les questions que tu veux poser. Ta liste reste privée.</p>
+  <label for="animal">Carnet</label><select id="animal"><option value="horse">Cheval</option><option value="dog">Chien</option><option value="cat">Chat</option></select>
+  <p id="status" role="status">Chargement…</p><p id="signin" hidden><a href="index.html?connexion=rendezvous">Me connecter à DicoPets</a></p>
+  <section id="plan" class="assistant-card" hidden>
+    <form id="save-plan">
+      <h2>Notes du journal</h2><div id="notes" class="note-list"></div>
+      <label for="questions">Mes questions pour le rendez-vous</label><textarea id="questions" rows="5" maxlength="4000" placeholder="Une question par ligne, si tu veux"></textarea>
+      <button id="save" type="submit">Enregistrer ma liste</button>
+    </form>
+    <details id="preview"><summary>Voir la liste à emporter</summary><div id="selected" class="note-list"></div></details>
+  </section>
+</main></body></html>

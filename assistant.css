@@ -20,6 +20,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #875517; outline-offs
 .answer-details summary { width: fit-content; max-width: 100%; padding: 4px 0; color: #6f4214; font-weight: 700; cursor: pointer; }
 .answer-details summary:focus-visible { outline: 2px solid #875517; outline-offset: 3px; }
 #answer .answer-details p { margin-top: 6px; }
+.cost-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cost-options button { margin: 0; }
 .feedback { margin-top: 12px; }
 .feedback summary { width: fit-content; max-width: 100%; padding: 8px 0; color: #6f4214; font-weight: 700; cursor: pointer; }
 .feedback summary:focus-visible { outline: 2px solid #875517; outline-offset: 3px; }

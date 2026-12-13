@@ -11,6 +11,10 @@ const key=()=>account?account.id+':'+universe:null;
 const host=document.createElement('section');host.className='album-panel';host.id='album';host.hidden=true;
 host.innerHTML='<h2></h2><p class="album-lead"></p><div class="album-form"><label><span></span><input id="albumPhoto" type="file" accept="image/png,image/jpeg,image/webp"></label><label><span></span><input id="albumCaption" maxlength="120"></label><button class="button" type="button" id="albumSave"></button></div><p id="albumStatus" role="status"></p><div id="albumGrid" class="album-grid"></div>';
 const target=document.querySelector('#privateArea .grid,.journal-layout,.library,main .wrap');if(!target)return;target.after(host);
+const preparation=document.createElement('p');
+const prepareLink=document.createElement('a');
+prepareLink.href='rendez-vous.html?univers='+encodeURIComponent(universe);
+preparation.append(prepareLink);host.before(preparation);preparation.hidden=true;
   document.head.insertAdjacentHTML('beforeend','<style>.album-panel{margin:34px 0;padding:clamp(22px,4vw,38px);border:1px solid #cfddd1;border-radius:22px;background:#edf4ef;color:#19372f}.album-panel h2{margin:0 0 5px;color:#19372f}.album-lead,.album-status{color:#526d60}.album-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.album-form label{display:grid;gap:6px;font-weight:800}.album-form input{min-width:0;padding:11px;border:1px solid #bdc9bf;border-radius:10px;background:#fff;color:#19372f;font:inherit}.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:17px;margin-top:24px}.album-item{position:relative;overflow:hidden;border-radius:15px;background:#fffdf8;border:1px solid #cfddd1;box-shadow:0 8px 20px #17352612}.album-item img{display:block;width:100%;height:225px;object-fit:cover;background:#e2ece4}.album-item p{margin:0;padding:12px 14px;color:#19372f;font-size:14px}.album-delete{position:absolute;right:9px;top:9px;border:0;border-radius:50%;width:32px;height:32px;background:#983f43;color:#fff;font-weight:900;cursor:pointer}@media(max-width:650px){.album-form{grid-template-columns:1fr}.album-form .button{justify-self:start}.album-grid{grid-template-columns:1fr}.album-item img{height:min(70vw,320px)}}</style>');
 async function write(next,owner=key()){
  if(!owner||owner!==key())throw Error('account');
@@ -31,6 +35,7 @@ function render(){
  if(!items.length)$('albumGrid').textContent=t('Ton album est prêt pour son premier souvenir.','Your album is ready for its first memory.');
 }
 function labels(){
+ prepareLink.textContent=t('Préparer un rendez-vous','Prepare for an appointment');
  host.querySelector('h2').textContent=t('Mon album de souvenirs','My memory album');
  host.querySelector('.album-lead').textContent=t('Album personnel à ce compte sur cet appareil. Les photos sont conservées dans ce navigateur.','Personal album for this account on this device. Photos are stored in this browser.');
  host.querySelectorAll('label span')[0].textContent='Photo';
@@ -38,7 +43,7 @@ function labels(){
  $('albumSave').textContent=t('Ajouter au livre','Add to album');render();
 }
 async function changeAccount(user){
- const turn=++generation;account=user;items=[];$('albumPhoto').value='';$('albumCaption').value='';$('albumStatus').textContent='';host.hidden=!user;render();if(!user)return;
+ const turn=++generation;account=user;items=[];$('albumPhoto').value='';$('albumCaption').value='';$('albumStatus').textContent='';host.hidden=!user;preparation.hidden=!user;render();if(!user)return;
  if(location.hash==='#album'||location.hash==='#calendrier'){
   requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
  }

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow"><title>Écrire à la présidente · DicoPets</title>
+  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=20261213">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="messages.js?v=20261213"></script>
+</head>
+<body><main>
+  <nav><a href="index.html">← Accueil DicoPets</a></nav>
+  <h1>Écrire à la présidente</h1>
+  <p>Tout le monde peut lire les messages. Seule la présidente de DicoPets peut y répondre.</p>
+  <p id="signin" hidden><a href="index.html?connexion=messages">Connecte-toi pour écrire un message</a></p>
+  <section id="composer" class="assistant-card" hidden>
+    <div class="community-head"><img id="my-avatar" src="assets/avatar-0.png" alt=""><p id="my-name"></p></div>
+    <h2>Nouveau message public</h2>
+    <p>N’indique ni adresse, ni courriel, ni autre information personnelle.</p>
+    <form id="question-form">
+      <label for="subject">Sujet</label><select id="subject" required><option value="">Choisis un sujet</option><option value="animal">Question animale</option><option value="bug">Correction de bugs</option><option value="idea">Idées de fonctionnalités</option><option value="other">Autres</option></select>
+      <label for="message">Ton message</label><textarea id="message" rows="4" maxlength="1000" required></textarea>
+      <button type="submit">Publier le message</button>
+    </form>
+  </section>
+  <p id="status" role="status">Chargement…</p>
+  <section aria-labelledby="public-title"><h2 id="public-title">Messages publics</h2><div id="threads" class="community-list"></div><button id="more" type="button" hidden>Voir plus de messages</button></section>
+</main></body></html>

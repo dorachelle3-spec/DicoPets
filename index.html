@@ -39,7 +39,7 @@
       </div>
     </div>
   </header>
-  <nav class="nav"><div class="wrap"><a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a><a href="#univers" data-fr="Nos univers" data-en="Our worlds">Nos univers</a><a href="#actualite" data-fr="Actualités" data-en="News">Actualités</a></div></nav>
+  <nav class="nav"><div class="wrap"><a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a><a href="#univers" data-fr="Nos univers" data-en="Our worlds">Nos univers</a><a href="#actualite" data-fr="Actualités" data-en="News">Actualités</a><a href="messages.html" data-fr="Écrire à la présidente" data-en="Write to the president">Écrire à la présidente</a></div></nav>
 
   <main>
     <section class="hero hero-with-photo" id="accueil">
@@ -73,7 +73,7 @@
       <div class="wrap">
         <div class="section-heading"><h2 data-fr="À la une" data-en="Latest news">À la une</h2></div>
         <div class="news-list" id="newsList"><p class="empty">Chargement des actualités…</p></div>
-        <div class="news-footer"><button class="button" id="newsToggle" hidden>Voir toutes les actualités</button></div>
+        <div class="news-footer"><button class="button" id="newsToggle" hidden>Voir toutes les actualités</button><button class="button" id="addNews" type="button" hidden data-fr="Nouvelle actualité" data-en="New post">Nouvelle actualité</button></div>
       </div>
     </section>
 
@@ -88,7 +88,7 @@
   <script>
     (()=>{const select=document.getElementById('language');const saved=localStorage.getItem('dicopetsLanguage')||'fr';select.value=saved;function apply(){const en=select.value==='en';document.documentElement.lang=en?'en':'fr';document.querySelectorAll('[data-fr][data-en]').forEach(el=>el.textContent=el.dataset[en?'en':'fr']);localStorage.setItem('dicopetsLanguage',en?'en':'fr');window.dispatchEvent(new Event('dicopets-language-change'))}select.addEventListener('change',apply);apply()})();
   </script>
-  <script src="dicopets-news.js?v=20261211-glass"></script>
+  <script src="dicopets-news.js?v=20261213-publish"></script>
   <script src="dicopets-comments.js?v=20261211-glass"></script>
   <script src="mention-suggestions.js?v=20260824"></script>
   <button id="topVisitorAccess" type="button" hidden aria-hidden="true"></button>

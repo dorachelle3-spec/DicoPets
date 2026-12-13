@@ -1,6 +1,6 @@
 /* Accueil DicoPets : compte partagé et actualités Supabase. */
 (()=>{
-  const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
+  const db=window.supabase?.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const OWNER_ID='f22161e4-7528-4fd2-9860-a18be084b1f6';
   const $=id=>document.getElementById(id);
   const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
@@ -8,6 +8,19 @@
   let articles=[];
   let expanded=false;
   let editingId=null;
+  const params = new URLSearchParams(location.search);
+  const loginTarget = params.get('connexion');
+  const universe = ['horse','dog','cat'].includes(params.get('univers')) ? params.get('univers') : 'horse';
+  const returnPage = {messages:'messages.html',rendezvous:'rendez-vous.html?univers='+universe};
+  const goBackAfterLogin = () => {
+    if (Object.hasOwn(returnPage,loginTarget)) { location.replace(returnPage[loginTarget]); return true; }
+    return false;
+  };
+  if(!db){
+    $('newsList').textContent='La connexion aux actualités est indisponible. Recharge la page pour réessayer.';
+    $('ownerButton').onclick=()=>alert('La connexion aux actualités est indisponible.');
+    return;
+  }
 
   function dateText(value){
     return new Intl.DateTimeFormat(english()?'en-US':'fr-CA',{day:'numeric',month:'long',year:'numeric'}).format(new Date(value));
@@ -20,6 +33,8 @@
 
   async function renderNews(){
     const list=$('newsList');
+    const owner=await isOwner();
+    $('addNews').hidden=!owner;
     const {data,error}=await db.from('actualites').select('*').order('publie_le',{ascending:false});
     if(error){list.innerHTML='<p class="empty">'+(english()?'News cannot be loaded right now.':'Impossible de charger les actualités pour le moment.')+'</p>';return}
     articles=data||[];
@@ -28,7 +43,6 @@
       $('newsToggle').hidden=true;
       return;
     }
-    const owner=await isOwner();
     const shown=expanded?articles:articles.slice(0,1);
     list.innerHTML=shown.map(article=>`<article class="news-card" data-article-id="${article.id}">${article.image_url?`<img src="${esc(article.image_url)}" alt="">`:''}<div class="news-copy"><p class="news-date">${english()?'Published':'Publié le'} ${dateText(article.publie_le)}</p><h3>${esc(article.titre)}</h3><p>${esc(article.contenu.length>160?article.contenu.slice(0,160).trim()+'…':article.contenu)}</p><div class="news-actions"><a class="button button-small" href="article.html?id=${article.id}">${english()?'Read more':'Voir plus'}</a>${owner?`<button type="button" class="button button-ghost" data-edit="${article.id}">${english()?'Edit':'Modifier'}</button><button type="button" class="button button-danger" data-delete="${article.id}" data-image="${esc(article.image_url||'')}">${english()?'Delete':'Supprimer'}</button>`:''}</div></div></article>`).join('');
     $('newsToggle').hidden=articles.length<=1;
@@ -92,11 +106,12 @@
     const result=create?await db.auth.signUp({email,password,options:{emailRedirectTo:'https://dorachelle3-spec.github.io/DicoPets/'}}):await db.auth.signInWithPassword({email,password});
     if(result.error){$('accountInfo').textContent=result.error.message;return}
     $('accountInfo').textContent=create?(english()?'Check your email to confirm the account.':'Vérifie ton courriel pour confirmer ton compte.'):(english()?'You are signed in.':'Connexion réussie !');
-    if(!create){await openAccount();await refreshAccountButton();await renderNews()}
+    if(!create && !goBackAfterLogin()){await openAccount();await refreshAccountButton();await renderNews()}
   }
 
   $('newsToggle').onclick=()=>{expanded=!expanded;renderNews()};
   $('ownerButton').onclick=()=>openOwnerEditor();
+  $('addNews').onclick=()=>openOwnerEditor();
   $('ownerClose').onclick=()=>$('ownerModal').classList.remove('open');
   $('ownerSignIn').onclick=async()=>{
     const email=$('ownerEmail').value.trim();
@@ -108,26 +123,38 @@
   $('cancelEdit').onclick=()=>resetEditor();
   $('ownerSignOut').onclick=async()=>{await db.auth.signOut();$('ownerModal').classList.remove('open');refreshAccountButton();renderNews()};
   $('saveArticle').onclick=async()=>{
-    if(!(await isOwner())){$('editorStatus').textContent=english()?'Your session has expired.':'Ta session a expiré.';return}
+    const button=$('saveArticle'), status=$('editorStatus');
+    if(button.disabled)return;
     const titre=$('articleTitle').value.trim();
     const contenu=$('articleText').value.trim();
     const file=$('articleImage').files[0];
-    if(!titre||!contenu){$('editorStatus').textContent=english()?'Add a title and text.':'Ajoute un titre et le texte de l’actualité.';return}
-    if(file&&file.size>5*1024*1024){$('editorStatus').textContent=english()?'The image is larger than 5 MB.':'Cette image dépasse 5 Mo.';return}
-    $('saveArticle').disabled=true;$('editorStatus').textContent=english()?'Saving…':'Enregistrement…';
-    let image_url;
-    if(file){
-      const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-      const path=crypto.randomUUID()+'.'+ext;
-      const {error}=await db.storage.from('actualites').upload(path,file,{contentType:file.type});
-      if(error){$('editorStatus').textContent=english()?'The image could not be uploaded.':'Impossible d’envoyer l’image.';$('saveArticle').disabled=false;return}
-      image_url=db.storage.from('actualites').getPublicUrl(path).data.publicUrl;
-    }
-    const values={titre,contenu};if(image_url)values.image_url=image_url;
-    const {error}=editingId?await db.from('actualites').update(values).eq('id',editingId):await db.from('actualites').insert(values);
-    $('saveArticle').disabled=false;
-    if(error){$('editorStatus').textContent=english()?'Saving failed.':'L’enregistrement a échoué.';return}
-    $('ownerModal').classList.remove('open');resetEditor();renderNews();
+    if(!titre||!contenu){status.textContent=english()?'Add a title and text.':'Ajoute un titre et le texte de l’actualité.';return}
+    const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+    if(file&&(file.size>5*1024*1024||!Object.hasOwn(formats,file.type))){status.textContent=english()?'Choose a JPG, PNG or WebP image up to 5 MB, or publish without a photo.':'Choisis une image JPG, PNG ou WebP de 5 Mo maximum, ou publie sans photo.';return}
+    button.disabled=true;status.textContent=english()?'Saving…':'Enregistrement…';
+    const articleId=editingId;
+    let uploadedPath, saved=false;
+    try {
+      if(!(await isOwner())){status.textContent=english()?'Sign in with the owner account. Your draft is still here.':'Reconnecte-toi avec ton compte propriétaire. Ton brouillon est toujours là.';return}
+      const values={titre,contenu};
+      if(file){
+        const path=crypto.randomUUID()+'.'+formats[file.type];
+        const {error}=await db.storage.from('actualites').upload(path,file,{contentType:file.type});
+        if(error){status.textContent=english()?'The photo could not be uploaded. Choose another photo or remove it to publish.':'La photo n’a pas pu être envoyée. Essaie une autre photo ou retire-la pour publier.';return}
+        uploadedPath=path;
+        values.image_url=db.storage.from('actualites').getPublicUrl(path).data.publicUrl;
+      }
+      const action=articleId?db.from('actualites').update(values).eq('id',articleId):db.from('actualites').insert(values);
+      const {data,error}=await action.select('id').single();
+      if(error||!data){
+        if (uploadedPath) await db.storage.from('actualites').remove([uploadedPath]).catch(()=>{});
+        status.textContent=error?.code==='42501'?(english()?'This account cannot publish. Check that you are signed in as the owner.':'Ce compte ne peut pas publier. Vérifie que tu es connectée avec le compte propriétaire.'):(english()?'The post could not be saved. Your draft is still here.':'L’actualité n’a pas été enregistrée. Ton brouillon est toujours là.');
+        return;
+      }
+      saved=true;
+    }catch{status.textContent=english()?'Connection problem. Check the news list before trying again.':'Problème de connexion. Vérifie la liste des actualités avant de réessayer.';}
+    finally{button.disabled=false}
+    if(saved){$('ownerModal').classList.remove('open');resetEditor();renderNews();}
   };
 
   $('accountButton').onclick=openAccount;
@@ -142,4 +169,5 @@
   });
   window.addEventListener('dicopets-language-change',()=>{refreshAccountButton();renderNews()});
   refreshAccountButton();renderNews();
+  if(loginTarget)db.auth.getUser().then(({data})=>{if(!data.user||!goBackAfterLogin())openAccount()});
 })();

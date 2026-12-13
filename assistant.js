@@ -38,6 +38,17 @@
     dog: ['Races de chiens', 'Dog breeds', 'dicochien.html?section=races'],
     cat: ['Races de chats', 'Cat breeds', 'dicochat.html#races']
   };
+  const costRoutes = {
+    horse: ['compagnon.html?univers=horse#adoptionTitle', 'compagnon.html?univers=horse#adoptionTitle', 'equipement-cheval.html'],
+    dog: ['compagnon.html?univers=dog#adoptionTitle', 'outils-chien.html#budget', 'outils-chien.html#budget'],
+    cat: ['compagnon.html?univers=cat#adoptionTitle', 'outils-chat.html#budget', 'outils-chat.html#budget']
+  };
+  const costOptions = [
+    [['Adoption', 'Adoption'], ['Le prix d’adoption dépend du refuge, de l’éleveur ou du vendeur. Demande ce qui est compris et prévois aussi les dépenses après l’arrivée.', 'Adoption costs depend on the shelter, breeder or seller. Ask what is included and budget for expenses after your animal arrives.']],
+    [['Budget annuel', 'Annual budget'], ['Additionne les dépenses régulières : nourriture, soins, et selon l’animal, litière, toilettage ou pension. Les tarifs locaux font une différence.', 'Add up regular costs: food, care and, depending on the animal, litter, grooming or boarding. Local prices make a difference.']],
+    [['Équipement', 'Equipment'], ['Fais la liste du matériel indispensable avant d’acheter. Le prix dépend de la taille de l’animal, de l’usage du matériel et de ce que tu as déjà.', 'List the essentials before shopping. The cost depends on the animal’s size, what you need the equipment for and what you already have.']]
+  ];
+  const vagueCost = /^(?:(?:et|and) )?(?:combien(?: (?:ca|cela))? coute(?: il| elle)?|(?:ca|cela) coute combien|quel (?:est )?le prix|le prix|combien|how much(?: (?:does it cost|is it|does that cost))?)$/;
   const generalTopics = [
     {pattern: /\b(compar\w*|adopt\w*|ideal|choisir|choose|versus|vs)\b/, title: ['Comparer et comprendre', 'Compare and understand'], route: kind => 'compagnon.html?univers=' + kind,
       text: ['Pour comparer ou préparer une adoption, regarde les besoins quotidiens, l’environnement et le temps que tu peux offrir. Le comparateur DicoPets te permet de mettre deux fiches côte à côte.', 'To compare breeds or prepare for adoption, consider daily needs, available space and the time you can offer. The DicoPets guide lets you put two breed profiles side by side.']},
@@ -80,14 +91,14 @@
 
   function clearAnswer() {
     answerShort.textContent = '';
-    answer.querySelector('details')?.remove();
+    answer.querySelectorAll('details,.cost-options').forEach(el => el.remove());
     answer.hidden = true;
   }
 
   function showAnswer(message, links = []) {
     // Don't hide health, food safety, or other important warnings behind a click.
     const {short, extra} = links.length ? splitAnswer(message) : {short: message, extra: []};
-    answer.querySelector('details')?.remove();
+    answer.querySelectorAll('details,.cost-options').forEach(el => el.remove());
     answer.hidden = false;
     answerShort.textContent = short;
     if (!links.length && !extra.length) return;
@@ -109,6 +120,23 @@
     }
     if (links.length) details.append(list);
     answer.append(details);
+  }
+
+  function clarifyCost(kind) {
+    showAnswer(t('Tu parles du prix d’adoption, du budget annuel ou de l’équipement ?', 'Do you mean the adoption fee, the annual budget or the equipment?'));
+    const choices = document.createElement('div');
+    choices.className = 'cost-options';
+    costOptions.forEach(([labels, messages], i) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = t(...labels);
+      button.onclick = () => {
+        showAnswer(t(...messages), [[t('Voir le guide DicoPets', 'Open the DicoPets guide'), costRoutes[kind][i]]]);
+        answerShort.tabIndex = -1;
+        answerShort.focus();
+      };
+      choices.append(button);
+    });
+    answer.append(choices);
   }
 
   function reply(raw) {
@@ -133,6 +161,10 @@
     const followUp = /^(et|aussi|and|what about)\b/.test(text);
     const matchingWorlds = Object.keys(faq).filter(animal => faq[animal].some(topic => topic.pattern.test(text)));
     const kind = explicit.length === 1 ? explicit[0] : kinds.length === 1 ? kinds[0] : matchingWorlds.length === 1 ? matchingWorlds[0] : followUp && previous ? previous.kind : world.value;
+    if (vagueCost.test(text)) {
+      clarifyCost(previous?.kind || kind);
+      return;
+    }
     const matchingBreeds = matches.filter(breed => breed.kind === kind && !matches.some(other =>
       other.kind === kind && other.pattern.length > breed.pattern.length && contains(other.pattern, breed.pattern)
     )).slice(0, 3);
