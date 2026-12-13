@@ -7,18 +7,27 @@
   const labels = [...document.querySelectorAll('[data-en]')].map(el => [el, el.textContent]);
   const t = (fr, en) => language.value === 'en' ? en : fr;
   const catalog = window.DicoPetsAssistantGuides;
+  const faq = window.DicoPetsAssistantFaq;
+  let previous = null;
   const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/œ/g, 'oe').replace(/æ/g, 'ae')
     .replace(/[^a-z0-9]+/g, ' ').trim();
+  const commonSpellings = {chevalle:'cheval', chevau:'chevaux', ponei:'poney', chienn:'chien', cha:'chat', chaats:'chats', dord:'dort', dortt:'dort', ronrone:'ronronne', ronrrone:'ronronne', liitiere:'litiere', litierees:'litieres', aboit:'aboie', jape:'jappe', croquete:'croquette', croquetes:'croquettes', prommenade:'promenade', hennie:'hennit'};
+  const understood = text => text.split(' ').map(word => Object.hasOwn(commonSpellings, word) ? commonSpellings[word] : word).join(' ');
   const contains = (text, word) => (' ' + text + ' ').includes(' ' + word + ' ');
   const breeds = window.DicoPetsBreedDirectory.map(([name, kind, href]) => ({name, kind, href, pattern: normalize(name)}))
     .filter(breed => breed.pattern.length >= 4)
     .sort((a, b) => b.pattern.length - a.pattern.length);
   const health = /\b(vomit\w*|saign\w*|bleed\w*|empoisonn\w*|poison\w*|boite|boitent|boiter\w*|lameness|limp\w*|douleur\w*|pain|medicament\w*|medication\w*|medicines?|dosage|doses?|malade\w*|sick|toux|tousse|cough\w*|urgence\w*|emergenc\w*|convuls\w*|diarrh\w*|ne respire plus|difficulte a respirer|trouble breathing)\b/;
+  const healthContext = /\b(ne (mange|boit|dort) (plus|pas)|(mange|boit|dort) plus depuis|refuse de (manger|boire)|not eating|stopped (eating|drinking)|won t (eat|drink)|du mal a respirer|wound\w*|plaie\w*|blesse\w*|blessur\w*|chocolat\w*|xylitol|raisins?|oignons?|onions?|ibuprofene?|acetaminophene?|paracetamol)\b/;
   const animalWords = {
     horse: /\b(cheval|chevaux|poney|poneys|horse|horses|pony|ponies)\b/,
-    dog: /\b(chien|chiens|chienne|chiot|dog|dogs|puppy|puppies)\b/,
+    dog: /\b(chiens?|chiennes?|chiots?|dog|dogs|puppy|puppies)\b/,
     cat: /\b(chat|chats|chatte|chaton|chatons|cat|cats|kitten|kittens)\b/
   };
+  const animalNames = {horse:['Cheval','Horse'],dog:['Chien','Dog'],cat:['Chat','Cat']};
+  const foodSafety = /\b(peut (il |elle )?manger|manger (du|de la|des)|est ce que.{0,26}mange (du|de la|des)|can.{0,24} (eat|have)|is .{1,25} safe|bon pour.{0,15}(chat|chien|cheval))\b/;
+  const generalFoodQuestion = /^(qu est ce (qu |que )|que (peut |mange)|what (can|should|does|do))\b|\b(mange|manger) quoi$/;
   const directories = {
     horse: ['Races équines', 'Horse breeds', 'races.html'],
     dog: ['Races de chiens', 'Dog breeds', 'dicochien.html?section=races'],
@@ -43,6 +52,7 @@
   function showAnswer(message, links = []) {
     const paragraph = document.createElement('p');
     paragraph.textContent = message;
+    paragraph.style.whiteSpace = 'pre-line';
     answer.replaceChildren(paragraph);
     if (!links.length) return;
     const list = document.createElement('ul');
@@ -55,9 +65,11 @@
   }
 
   function reply(raw) {
-    const text = normalize(raw);
-    if (!text) return;
-    if (health.test(text)) {
+    const original = normalize(raw);
+    if (!original) return;
+    const text = understood(original);
+    if (health.test(text) || healthContext.test(text)) {
+      previous = null;
       showAnswer(t(
         'Pour un symptôme, une blessure ou une question de médicament, contacte un vétérinaire. Si la situation semble urgente, appelle une clinique vétérinaire d’urgence.',
         'For symptoms, an injury or questions about medication, contact a vet. If the situation seems urgent, call an emergency veterinary clinic.'
@@ -65,19 +77,44 @@
       return;
     }
     const explicit = Object.keys(animalWords).filter(kind => animalWords[kind].test(text));
-    const matches = breeds.filter(breed => contains(text, breed.pattern));
+    const matches = breeds.filter(breed => contains(original, breed.pattern));
     const kinds = [...new Set(matches.map(breed => breed.kind))];
-    const kind = explicit.length === 1 ? explicit[0] : kinds.length === 1 ? kinds[0] : world.value;
+    const followUp = /^(et|aussi|and|what about)\b/.test(text);
+    const matchingWorlds = Object.keys(faq).filter(animal => faq[animal].some(topic => topic.pattern.test(text)));
+    const kind = explicit.length === 1 ? explicit[0] : kinds.length === 1 ? kinds[0] : matchingWorlds.length === 1 ? matchingWorlds[0] : followUp && previous ? previous.kind : world.value;
     const matchingBreeds = matches.filter(breed => breed.kind === kind && !matches.some(other =>
       other.kind === kind && other.pattern.length > breed.pattern.length && contains(other.pattern, breed.pattern)
     )).slice(0, 3);
     const namedLinks = matchingBreeds.map(breed => [breed.name, breed.href]);
+    const general = generalTopics.find(topic => topic.pattern.test(text));
+    const topicFor = animal => faq[animal].find(topic => topic.pattern.test(text));
+    const shortFollowUp = followUp && previous && explicit.length === 1 && !topicFor(kind) && !general && !matches.length &&
+      text.split(' ').every(word => animalWords[kind].test(word) || /^(et|aussi|and|what|about|pour|chez|le|la|les|un|une|des|the|a|an)$/.test(word));
+    const topic = topicFor(kind) || (shortFollowUp && faq[kind].find(item => item.pattern.source === previous.pattern || item.food && previous.food));
+    if (foodSafety.test(text) && !generalFoodQuestion.test(text) && (!topic || topic.food)) {
+      previous = null;
+      showAnswer(t('Je ne peux pas confirmer si cet aliment est sans danger pour ton animal. Consulte ton vétérinaire avant de le lui donner. S’il en a déjà mangé et que tu crains une intoxication, appelle rapidement une clinique vétérinaire.', 'I can’t confirm that this food is safe for your animal. Check with a vet before giving it. If your pet already ate it and you suspect poisoning, contact a veterinary clinic promptly.'));
+      return;
+    }
+    if (explicit.length > 1 && explicit.every(animal => topicFor(animal))) {
+      const topics = explicit.map(animal => [animal, topicFor(animal)]);
+      if (topics.every(([,item]) => item.pattern.source === topics[0][1].pattern.source || (item.food && topics[0][1].food))) {
+        previous = null;
+        showAnswer(topics.map(([animal,item]) => t(...animalNames[animal]) + ' : ' + t(...item.answer)).join('\n\n'), topics.map(([,item]) => [t(...item.title), item.link]));
+        return;
+      }
+    }
+    if (topic && !(general === generalTopics[0] && namedLinks.length > 1)) {
+      previous = {kind, pattern: topic.pattern.source, food: topic.food};
+      showAnswer(t(...topic.answer), [[t(...topic.title), topic.link], ...namedLinks]);
+      return;
+    }
+    previous = null;
     const scored = catalog[kind].map(guide => ({
       guide,
       score: guide.words.reduce((score, word) => score + (contains(text, word) ? 1 : 0), 0)
     })).sort((a, b) => b.score - a.score);
     const best = scored[0];
-    const general = generalTopics.find(topic => topic.pattern.test(text));
     if (best.score && !(general === generalTopics[0] && namedLinks.length > 1)) {
       showAnswer(t(...best.guide.answer), [[t(...best.guide.title), best.guide.link], ...namedLinks]);
     } else if (general && (general !== generalTopics[2] || !namedLinks.length)) {
@@ -86,7 +123,7 @@
     } else if (namedLinks.length) {
       showAnswer(t('Voici les fiches DicoPets qui correspondent aux races de ta question.', 'Here are the DicoPets profiles for the breeds in your question.'), namedLinks);
     } else {
-      showAnswer(t('Je n’ai pas trouvé de réponse dans mes guides. Essaie un nom de race ou une question plus précise, comme celles proposées ci-dessus.', 'I did not find an answer in my guides. Try a breed name or a more specific question, like one of the examples above.'));
+      showAnswer(t('Je n’ai pas encore de réponse à cette question. Tu peux essayer un exemple, ou donner le nom de l’animal et le sujet qui t’intéresse.', 'I don’t have an answer for that yet. Try an example, or include the animal and the topic you want to know about.'));
     }
   }
 
@@ -97,7 +134,7 @@
     document.querySelector('h1').textContent = document.title;
     question.placeholder = t('Ex. Pourquoi la queue de mon animal bouge ?', 'E.g. Why is my animal moving its tail?');
     const guides = catalog[world.value];
-    $('examples').replaceChildren(...guides.slice(0, 3).map(guide => {
+    $('examples').replaceChildren(...[...faq[world.value].slice(0, 3), ...guides.slice(0, 2)].map(guide => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = t(...guide.example);
@@ -115,6 +152,7 @@
         return item;
       }));
     answer.replaceChildren();
+    previous = null;
   }
 
   const settings = new URLSearchParams(location.search);
