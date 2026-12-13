@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Assistant DicoPets</title>
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="assistant.css?v=20261212">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="assistant.js?v=20261212" defer></script>
+  <link rel="stylesheet" href="assistant.css?v=20261213">
+  <script src="breed-directory.js?v=20261213" defer></script>
+  <script src="assistant-guides.js?v=20261213" defer></script>
+  <script src="assistant.js?v=20261213" defer></script>
 </head>
 <body>
   <main>
@@ -16,7 +17,7 @@
       <select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option></select>
     </nav>
     <h1>Assistant DicoPets</h1>
-    <p data-en="Find a guide about horses, dogs or cats.">Trouve un guide sur les chevaux, les chiens ou les chats.</p>
+    <p data-en="Ask about horses, dogs or cats. The assistant uses DicoPets guides and your question stays in your browser.">Pose une question sur les chevaux, les chiens ou les chats. L’assistant utilise les guides DicoPets et ta question reste dans ton navigateur.</p>
     <section class="assistant-card">
       <label for="world" data-en="Choose an animal">Choisis un animal</label>
       <select id="world">
@@ -24,15 +25,13 @@
         <option value="dog" data-en="Dog">Chien</option>
         <option value="cat" data-en="Cat">Chat</option>
       </select>
-      <form id="question-form" hidden>
-        <p class="hint" data-en="AI preview. Your question is sent to OpenAI. Keep personal information out of your message.">Aperçu IA. Ta question est envoyée à OpenAI. Évite d’inclure des renseignements personnels.</p>
+      <form id="question-form">
         <label for="question" data-en="Your question">Ta question</label>
         <textarea id="question" maxlength="500" rows="3" required></textarea>
         <button type="submit" data-en="Ask the assistant">Poser ma question</button>
       </form>
-      <p id="status" class="hint" role="status"></p>
-      <div id="answer" aria-live="polite"></div>
-      <a id="sign-in" href="index.html?createAccount=1" data-en="Sign in to DicoPets" hidden>Me connecter à DicoPets</a>
+      <div id="examples" class="examples" aria-label="Exemples / Examples"></div>
+      <div id="answer" role="status" aria-atomic="true"></div>
       <h2 data-en="Explore the guides">Explorer les guides</h2>
       <ul id="guides"></ul>
       <noscript><p><a href="races.html">DicoCheval</a> · <a href="dicochien.html">DicoChien</a> · <a href="dicochat.html">DicoChat</a></p></noscript>
