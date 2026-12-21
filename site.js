@@ -367,61 +367,42 @@ const news=document.createElement('section');news.id='actualite';news.className=
     if(error){delete profile.favorites;({error}=await db.from('profils_publics').upsert(profile,{onConflict:'id'}))}
     if(error&&lastPublicProfile===snapshot)lastPublicProfile=undefined;
   }
-  async function searchMembers(){
-    const term=input.value.trim();
-    results.classList.remove('open');results.innerHTML='';
-    if(term.length<1)return;
-    let {data,error}=await db.from('profils_publics').select('pseudo,avatar_url,points,membre_depuis,badges,favorites').ilike('pseudo',term.replace(/[%_]/g,'')+'%').order('points',{ascending:false}).limit(7);
-    if(error)({data,error}=await db.from('profils_publics').select('pseudo,avatar_url,points,membre_depuis,badges').ilike('pseudo',term.replace(/[%_]/g,'')+'%').order('points',{ascending:false}).limit(7));
-    data=(data||[]).filter(profile=>String(profile.pseudo||'').replace(/\s/g,'').toLowerCase()!=='dicocheval');
-    if(error||!data?.length)return;
-    const title=english()?'Member profiles':'Profils de membres';
+  let memberTimer,request=0;
+  function cancelMembers(){
+    request++;clearTimeout(memberTimer);results.classList.remove('open');results.replaceChildren();
+  }
+  async function searchMembers(submitted=false){
+    cancelMembers();
+    const turn=request;
+    const fallback=()=>{if(submitted)priorSearch?.call(button);};
+    if(!input.value.trim())return fallback();
+    const {data,suggested,error}=await memberSearch.search(db,input.value,7,'avatar_url,points,membre_depuis,favorites');
+    if(turn!==request)return;
+    if(error || !data.length)return fallback();
+    const status=document.getElementById('searchStatus');
+    if(status)status.textContent='';
+    const title=suggested?memberSearch.hint(english()):(english()?'Member profiles':'Profils de membres');
+    results.style.maxHeight='55vh';results.style.overflowY='auto';
     results.innerHTML='<div class="member-search-title">'+title+'</div>'+data.map(p=>{
       const joined=new Intl.DateTimeFormat(english()?'en-US':'fr-CA',{year:'numeric',month:'long',day:'numeric'}).format(new Date(p.membre_depuis));
       const labels=english()?(p.points+' points · Member since '+joined):(p.points+' point'+(p.points===1?'':'s')+' · Membre depuis le '+joined);
       const favorites=Object.values(p.favorites||{}).flat().slice(0,5).join(', ');
       const favoritesLabel=english()?'Favourites: ':'Races favorites : ';
-      return '<button type="button" class="member-search-card" data-member-name="'+esc(p.pseudo)+'"><img class="member-search-avatar" src="'+esc(p.avatar_url||defaultAvatar)+'" alt=""><span><b>'+esc(p.pseudo)+'</b><br><span class="member-search-meta">'+esc(labels)+'</span>'+(favorites?'<br><span class="member-search-meta">'+esc(favoritesLabel+favorites)+'</span>':'')+'</span></button>';
+      return '<button type="button" class="member-search-card" data-member-id="'+esc(p.id)+'"><img class="member-search-avatar" src="'+esc(p.avatar_url||defaultAvatar)+'" alt=""><span><b>'+esc(p.pseudo)+'</b><br><span class="member-search-meta">'+esc(labels)+'</span>'+(favorites?'<br><span class="member-search-meta">'+esc(favoritesLabel+favorites)+'</span>':'')+'</span></button>';
     }).join('');
     results.classList.add('open');
   }
+  input.addEventListener('input',()=>{cancelMembers();memberTimer=setTimeout(searchMembers,180)});
   const priorSearch=button.onclick;
-  button.onclick=event=>{priorSearch?.call(button,event);searchMembers()};
-  document.addEventListener('keydown',event=>{if(event.key==='Enter'&&document.activeElement===input)setTimeout(searchMembers,0)},true);
-  document.addEventListener('click',event=>{if(!wrap.contains(event.target))results.classList.remove('open')});
+  button.onclick=()=>searchMembers(true);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&event.target===input){
+      event.preventDefault();event.stopPropagation();searchMembers(true);
+    }
+  },true);
+  document.addEventListener('click',event=>{if(!wrap.contains(event.target))cancelMembers()});
   db.auth.getUser().then(({data})=>syncPublicProfile(data.user));
   db.auth.onAuthStateChange((_event,session)=>setTimeout(()=>syncPublicProfile(session?.user),0));
-})();
-
-
-/* Suggestions pendant la recherche : membres. */
-(() => {
-  if(!window.supabase?.createClient)return;
-  const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
-  const input=document.getElementById('find'),box=document.getElementById('memberSearchResults');
-  if(!input||!box)return;
-  const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-  const en=()=>document.getElementById('languageHero')?.value==='en';
-  let timer;
-  input.addEventListener('input',()=>{
-    clearTimeout(timer);
-    const query=input.value.trim().replace(/[%_]/g,'');
-    if(!query){box.classList.remove('open');return}
-    timer=setTimeout(async()=>{
-      let {data,error}=await db.from('profils_publics').select('pseudo,avatar_url,points,membre_depuis,badges,favorites').ilike('pseudo',query+'%').order('points',{ascending:false}).limit(6);
-      if(error)({data,error}=await db.from('profils_publics').select('pseudo,avatar_url,points,membre_depuis,badges').ilike('pseudo',query+'%').order('points',{ascending:false}).limit(6));
-      data=(data||[]).filter(profile=>String(profile.pseudo||'').replace(/\s/g,'').toLowerCase()!=='dicocheval');
-      if(error||!data?.length)return;
-      const userLabel=en()?'User':'Utilisateur',sinceLabel=en()?'Member since ':'Membre depuis le ';
-      box.innerHTML='<div class="member-search-title">'+(en()?'Suggestions':'Suggestions')+'</div>'+data.map(p=>{
-        const joined=new Intl.DateTimeFormat(en()?'en-US':'fr-CA',{year:'numeric',month:'short',day:'numeric'}).format(new Date(p.membre_depuis));
-        const favorites=Object.values(p.favorites||{}).flat().slice(0,5).join(', ');
-        const favoritesLabel=en()?'Favourites: ':'Races favorites : ';
-        return '<button type="button" class="member-search-card" data-member-name="'+esc(p.pseudo)+'"><img class="member-search-avatar" src="'+esc(p.avatar_url||'assets/avatar-0.png')+'" alt=""><span><b>'+esc(p.pseudo)+'</b> <small>· '+userLabel+'</small><br><span class="member-search-meta">'+p.points+' '+(en()?'points':'points')+' · '+sinceLabel+joined+'</span>'+(favorites?'<br><span class="member-search-meta">'+esc(favoritesLabel+favorites)+'</span>':'')+'</span></button>';
-      }).join('');
-      box.classList.add('open');
-    },220);
-  });
 })();
 
 
@@ -430,9 +411,9 @@ const news=document.createElement('section');news.id='actualite';news.className=
   const box=document.getElementById('memberSearchResults');
   if(!box)return;
   box.addEventListener('click',event=>{
-    const card=event.target.closest('[data-member-name]');
+    const card=event.target.closest('[data-member-id]');
     if(!card)return;
-    location.href='membre.html?pseudo='+encodeURIComponent(card.dataset.memberName);
+    location.href='membre.html?id='+encodeURIComponent(card.dataset.memberId);
   });
 })();
 

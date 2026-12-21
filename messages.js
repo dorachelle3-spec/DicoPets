@@ -42,18 +42,18 @@
     const hint = node('p'); hint.setAttribute('role','status');
     input.oninput = () => {
       clearTimeout(timer); const current = ++searchTurn;
-      const prefix = input.value.trim().replace(/^@/,'').replace(/[%_\\]/g,'');
+      const prefix = input.value.trim().replace(/^@/,'');
       if (!prefix) return;
       timer = setTimeout(async () => {
         try {
-          const {data,error} = await db.from('profils_publics').select('id,pseudo').ilike('pseudo',prefix+'%').limit(8);
+          const {data,error,suggested} = await memberSearch.search(db,prefix,8,'',president);
           if (current !== searchTurn) return;
           if (error) throw error;
           const previous = options.value;
           const available = new Map([mentioned,ownAuthor,...(data || [])].filter(member => member && member.id !== president).map(member => [member.id,member]));
           options.replaceChildren(new Option('Personne',''),...[...available.values()].map(member=>new Option('@'+member.pseudo,member.id)));
           options.value = available.has(previous) ? previous : '';
-          hint.textContent = data?.length ? 'Choisis le pseudo dans la liste.' : 'Aucun pseudo trouvé.';
+          hint.textContent = suggested ? memberSearch.hint(false)+' '+data.map(p=>'@'+p.pseudo).join(', ') : data?.length ? 'Choisis le pseudo dans la liste.' : 'Aucun pseudo trouvé.';
         } catch { if (current === searchTurn) hint.textContent = 'Impossible de rechercher les membres.'; }
       }, 180);
     };

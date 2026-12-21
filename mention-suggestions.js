@@ -17,21 +17,21 @@
       const before=textarea.value.slice(0,textarea.selectionStart);
       const match=before.match(/@([^\s@]{1,40})$/);
       if(!match){close();return}
-      const query=match[1].replace(/[%_]/g,'');if(!query){close();return}
       const own=++request;
-      const {data,error}=await db.from('profils_publics').select('pseudo,avatar_url').ilike('pseudo',query+'%').limit(7);
-      if(own!==request||error){close();return}
+      const {data,error,suggested}=await memberSearch.search(db,match[1],7,'avatar_url');
+      if(own!==request)return;
+      if(error){close();return}
       const choices=(data||[]).filter(profile=>normalise(profile.pseudo)!=='dicocheval');
       if(!choices.length){close();return}
-      list.innerHTML=choices.map(profile=>'<button type="button" class="mention-choice" data-pseudo="'+esc(profile.pseudo)+'">'+(profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':'<img src="assets/avatar-0.png" alt="">')+'<span>@'+esc(profile.pseudo)+'</span></button>').join('');
+      list.innerHTML=(suggested?'<strong>'+memberSearch.hint(document.documentElement.lang==='en')+'</strong>':'')+choices.map(profile=>'<button type="button" class="mention-choice" data-pseudo="'+esc(profile.pseudo)+'">'+(profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':'<img src="assets/avatar-0.png" alt="">')+'<span>@'+esc(profile.pseudo)+'</span></button>').join('');
       list.classList.add('open');
       list.querySelectorAll('[data-pseudo]').forEach(button=>button.addEventListener('click',()=>{
         const prefix=textarea.value.slice(0,textarea.selectionStart).replace(/@([^\s@]{1,40})$/,'@'+button.dataset.pseudo+' '),suffix=textarea.value.slice(textarea.selectionStart);
         textarea.value=prefix+suffix;textarea.focus();textarea.setSelectionRange(prefix.length,prefix.length);close();
       }));
     }
-    textarea.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(suggest,120)});
-    textarea.addEventListener('keyup',()=>{clearTimeout(timer);timer=setTimeout(suggest,120)});
+    textarea.addEventListener('input',()=>{request++;clearTimeout(timer);timer=setTimeout(suggest,120)});
+    textarea.addEventListener('keyup',()=>{request++;clearTimeout(timer);timer=setTimeout(suggest,120)});
     textarea.addEventListener('blur',()=>setTimeout(close,180));
   }
   const scan=()=>document.querySelectorAll('textarea').forEach(mount);

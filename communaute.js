@@ -78,7 +78,30 @@
     if(!profiles.length)host.textContent=t('Tu ne suis encore aucun membre.','You’re not following anyone yet.');
     for(const p of profiles){const card=el('div',null,'community-item');card.append(profileRow(p),action(t('Ne plus suivre','Unfollow'),async()=>{check(await db.from('membres_suivis').delete().eq('membre_id',user.id).eq('suivi_id',p.id).select('suivi_id').single());await follows();clear($('member-results'));}));host.append(card);}
   }
-  $('member-search-form').onsubmit=async e=>{e.preventDefault();if(!signedIn())return;const turn=revision;try{const term=$('member-search').value.trim().replace(/[%_\\]/g,'');if(!term)return;const data=check(await db.from('profils_publics').select('id,pseudo,avatar_url').ilike('pseudo',term+'%').limit(15))||[];if(turn!==revision)return;const host=$('member-results');clear(host);if(!data.length)host.textContent=t('Aucun membre trouvé.','No members found.');for(const p of data)host.append(profileRow(p));}catch{status(fail);}};
+  const searchInput=$('member-search'), searchResults=$('member-results');
+  searchResults.setAttribute('aria-live','polite');
+  let searchTimer,searchRequest=0;
+  async function searchMembers(turn){
+    if(!db || !searchInput.value.trim())return;
+    const {data,suggested,error}=await memberSearch.search(db,searchInput.value,15,'avatar_url');
+    if(turn!==searchRequest)return;
+    clear(searchResults);
+    if(error){searchResults.textContent=fail;return;}
+    if(!data.length)searchResults.textContent=t('Aucun membre trouvé.','No members found.');
+    if(suggested)searchResults.append(el('strong',memberSearch.hint(en)));
+    for(const profile of data)searchResults.append(profileRow(profile));
+  }
+  searchInput.oninput=()=>{
+    clearTimeout(searchTimer);
+    clear(searchResults);
+    const request=++searchRequest;
+    searchTimer=setTimeout(()=>searchMembers(request),180);
+  };
+  $('member-search-form').onsubmit=e=>{
+    e.preventDefault();
+    clearTimeout(searchTimer);
+    searchMembers(++searchRequest);
+  };
   function form(id,save){$(id).onsubmit=async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button[type=submit]');if(!signedIn()||button.disabled)return;button.disabled=true;try{await save(event.currentTarget);}catch{status(fail);}finally{button.disabled=false;}};}
   form('poll-form',async form=>{if(!isOwner())return;const question=$('poll-question').value.trim(),choices=$('poll-options').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!question||choices.length<2||choices.length>5||new Set(choices.map(x=>x.toLowerCase())).size!==choices.length||choices.some(x=>x.length>100)){status(t('Écris une question et 2 à 5 choix différents (100 caractères chacun).','Enter a question and 2–5 different choices (100 characters each).'));return;}check(await db.from('sondages_presidente').insert({question,choix:choices}));form.reset();$('poll-editor').open=false;await polls();status(t('Sondage publié.','Poll published.'));});
   const breedButton=$('breed-form').querySelector('button');
@@ -143,9 +166,10 @@
     }
     $('breed-heading').hidden=!signedIn();
     breedButton.textContent=signedIn()?t('Envoyer la proposition','Send suggestion'):t('Me connecter pour envoyer','Sign in to send');
-    $('member-search-form').hidden=!signedIn();
+    $('member-search-form').hidden=false;
     $('breed-heading').textContent=isOwner()?t('Toutes les propositions','All suggestions'):t('Mes propositions','My suggestions');
     for(const id of ['member-results','follow-list','breed-list','poll-list']) clear($(id));
+    if(searchInput.value)searchInput.oninput();
     retry.hidden=true;
     status('');
     $('poll-list').textContent=loading;
