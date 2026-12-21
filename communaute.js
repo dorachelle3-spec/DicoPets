@@ -1,14 +1,29 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const db = window.supabase?.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
+  let db;
   const OWNER = 'f22161e4-7528-4fd2-9860-a18be084b1f6';
-  const en = localStorage.getItem('dicopetsLanguage') === 'en';
+  let en = false;
+  try { en = localStorage.getItem('dicopetsLanguage') === 'en'; } catch {}
   const t = (fr,english) => en ? english : fr;
   document.documentElement.lang = en ? 'en' : 'fr';
   if (en) document.querySelectorAll('[data-en]').forEach(e => e.textContent=e.dataset.en);
   let user, revision=0;
   const status = msg => $('community-status').textContent=msg;
+  const links = [...document.querySelectorAll('.community-tabs a')];
+  function showPanel(){
+    const current = links.find(a=>a.hash===location.hash) || links[0];
+    for(const link of links){
+      const panel = $('panel-'+link.hash.slice(1));
+      panel.hidden = link!==current;
+      link.setAttribute('aria-controls',panel.id);
+      if(link===current) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+    $('community-signin').querySelector('a').hash=current.hash;
+  }
+  window.addEventListener('hashchange',showPanel);
+  showPanel();
   const el = (tag,txt,cls) => {const x=document.createElement(tag);if(txt)x.textContent=txt;if(cls)x.className=cls;return x;};
   const clear = x => x.replaceChildren();
   const caption={horse:t('Cheval','Horse'),dog:t('Chien','Dog'),cat:t('Chat','Cat')};
@@ -68,8 +83,60 @@
   function form(id,save){$(id).onsubmit=async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button[type=submit]');if(!signedIn()||button.disabled)return;button.disabled=true;try{await save(event.currentTarget);}catch{status(fail);}finally{button.disabled=false;}};}
   form('poll-form',async form=>{if(!isOwner())return;const question=$('poll-question').value.trim(),choices=$('poll-options').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!question||choices.length<2||choices.length>5||new Set(choices.map(x=>x.toLowerCase())).size!==choices.length||choices.some(x=>x.length>100)){status(t('Écris une question et 2 à 5 choix différents (100 caractères chacun).','Enter a question and 2–5 different choices (100 characters each).'));return;}check(await db.from('sondages_presidente').insert({question,choix:choices}));form.reset();$('poll-editor').open=false;await polls();status(t('Sondage publié.','Poll published.'));});
   form('breed-form',async form=>{const race=$('breed-name').value.trim();if(!race)return;check(await db.from('suggestions_races').insert({race,univers:$('breed-world').value,precision:$('breed-detail').value.trim()}));form.reset();await breeds();status(t('Proposition envoyée.','Suggestion sent.'));});
-  async function refresh(){revision++;$('community-signin').hidden=signedIn();$('poll-editor').hidden=!isOwner();$('breed-form').hidden=!signedIn();$('member-search-form').hidden=!signedIn();$('breed-heading').textContent=isOwner()?t('Toutes les propositions','All suggestions'):t('Mes propositions','My suggestions');clear($('member-results'));clear($('follow-list'));clear($('breed-list'));clear($('poll-list'));try{await Promise.all([polls(),breeds(),follows()]);}catch{status(fail);}}
-  if(!db){status(fail);return;}
-  db.auth.getUser().then(({data})=>{user=data.user;refresh();}).catch(()=>refresh());
-  db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user.id!==user?.id)){user=session?.user;setTimeout(refresh,0);}});
+  const retry=$('community-retry');
+  const loading=t('Chargement…','Loading…');
+  function unavailable(){
+    status(t('Connexion à la communauté interrompue. Réessaie dans un instant.','Community connection interrupted. Try again shortly.'));
+    retry.hidden=false;
+  }
+  const sdkTimer=setTimeout(unavailable,9000);
+  async function refresh(account){
+    clearTimeout(sdkTimer);
+    const turn=++revision;
+    user=account;
+    $('community-signin').hidden=signedIn();
+    $('poll-editor').hidden=!isOwner();
+    $('breed-form').hidden=!signedIn();
+    $('member-search-form').hidden=!signedIn();
+    $('breed-heading').textContent=isOwner()?t('Toutes les propositions','All suggestions'):t('Mes propositions','My suggestions');
+    for(const id of ['member-results','follow-list','breed-list','poll-list']) clear($(id));
+    retry.hidden=true;
+    status('');
+    $('poll-list').textContent=loading;
+    const timer=setTimeout(()=>{if(turn===revision)unavailable();},10000);
+    try{
+      await Promise.all([polls(),breeds(),follows()]);
+      if(turn===revision && !retry.hidden){retry.hidden=true;status('');}
+    }catch{
+      if(turn===revision){
+        if($('poll-list').textContent===loading)clear($('poll-list'));
+        unavailable();
+      }
+    }finally{clearTimeout(timer);}
+  }
+  function connect(){
+    if(db)return;
+    try{
+      db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
+      db.auth.onAuthStateChange((event,session)=>{
+        if(['INITIAL_SESSION','SIGNED_OUT','SIGNED_IN'].includes(event)){
+          setTimeout(()=>{
+            if(!revision || session?.user?.id!==user?.id) refresh(session?.user);
+          },0);
+        }
+      });
+      db.auth.getSession().then(({data,error})=>{
+        if(revision)return;
+        if(error) unavailable(); else refresh(data.session?.user);
+      }).catch(()=>{if(!revision)unavailable();});
+    }catch{unavailable();}
+  }
+  retry.onclick=()=>{if(db && revision)refresh(user);else location.reload();};
+  status(loading);
+  if(window.supabase?.createClient)connect();
+  else{
+    $('community-sdk').addEventListener('load',connect,{once:true});
+    $('community-sdk').addEventListener('error',unavailable,{once:true});
+    window.addEventListener('load',()=>{if(!db)unavailable();},{once:true});
+  }
 })();

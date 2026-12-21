@@ -1,5 +1,6 @@
 /* Commentaires des actualités DicoPets, reliés aux comptes existants. */
 (()=>{
+  if(!window.supabase?.createClient)return;
   const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const OWNER='f22161e4-7528-4fd2-9860-a18be084b1f6';
   const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));

@@ -1,5 +1,6 @@
 /* Cœurs pour les actualités et les commentaires. */
 (() => {
+  if(!window.supabase?.createClient)return;
   const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   document.head.insertAdjacentHTML('beforeend','<style>.social-like{margin-top:10px;background:transparent!important;color:#a13e5b!important;border:1px solid #e2bdc8!important;font-size:12px!important;padding:5px 9px!important}.social-like.active{background:#fff0f3!important;font-weight:700}.article-social{padding:0 25px 16px}.comment-like{margin-top:8px}</style>');
   const tableFor=kind=>kind==='article'?'likes_actualites':'likes_commentaires';

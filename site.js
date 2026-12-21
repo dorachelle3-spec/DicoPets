@@ -96,7 +96,7 @@ const news=document.createElement('section');news.id='actualite';news.className=
 }
 /* Actualités sécurisées Supabase. */
 (() => {
-  if(window.DICO_DISABLE_NEWS)return;
+  if(window.DICO_DISABLE_NEWS || !window.supabase?.createClient)return;
   const db = window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co', 'sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const OWNER_ID = 'f22161e4-7528-4fd2-9860-a18be084b1f6';
   document.getElementById('actualite')?.remove();
@@ -256,6 +256,7 @@ const news=document.createElement('section');news.id='actualite';news.className=
 
 /* Commentaires publics reliés aux actualités Supabase. */
 (() => {
+  if(!window.supabase?.createClient)return;
   const commentsDb=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
   document.head.insertAdjacentHTML('beforeend','<style>.comments{border-top:1px solid #e1e7e2;padding:18px 25px 22px}.comments h4{margin:0 0 12px;color:#234238}.comment-list{display:grid;gap:9px;margin-bottom:14px}.comment{background:#f7f5ef;border-radius:8px;padding:10px 12px;font-size:14px}.comment b{color:#234238}.comment-form{display:grid;gap:8px}.comment-form input,.comment-form textarea{font:14px Arial;padding:9px;border:1px solid #cbd8ce;border-radius:6px}.comment-form textarea{min-height:72px;resize:vertical}.comment-form button{justify-self:start;font-size:13px}.delete-comment{margin-top:8px;font-size:11px;padding:6px 9px}.comment-info{font-size:12px;color:#63756a;margin:0}.comment-toggle{text-align:center;margin:12px 0}.comment-toggle button{font-size:12px}</style>');
@@ -280,6 +281,7 @@ const news=document.createElement('section');news.id='actualite';news.className=
 })();
 /* Commentaires avec comptes visiteurs et réponses officielles. */
 (() => {
+  if(!window.supabase?.createClient)return;
   const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const OWNER='f22161e4-7528-4fd2-9860-a18be084b1f6';
   const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
@@ -320,6 +322,7 @@ const news=document.createElement('section');news.id='actualite';news.className=
 })();
 /* Accès rapides à côté de la recherche. */
 (() => {
+  if(!window.supabase?.createClient)return;
   const wrap=document.querySelector('.search .wrap');
   if(!wrap)return;
   document.head.insertAdjacentHTML('beforeend','<style>.top-account-actions{display:flex;gap:7px;align-items:center}.top-account-actions .btn{padding:10px 12px;font-size:12px;white-space:nowrap}@media(max-width:720px){.search .wrap{flex-wrap:wrap}.search input{min-width:100%}.top-account-actions{width:100%}.top-account-actions .btn{flex:1}}</style>');
@@ -343,6 +346,7 @@ const news=document.createElement('section');news.id='actualite';news.className=
 
 /* Recherche de membres : profils publics, sans e-mail. */
 (() => {
+  if(!window.supabase?.createClient)return;
   const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const input=document.getElementById('find'),button=document.querySelector('.search button'),wrap=document.querySelector('.search .wrap');
   if(!input||!button||!wrap)return;
@@ -392,6 +396,7 @@ const news=document.createElement('section');news.id='actualite';news.className=
 
 /* Suggestions pendant la recherche : membres. */
 (() => {
+  if(!window.supabase?.createClient)return;
   const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const input=document.getElementById('find'),box=document.getElementById('memberSearchResults');
   if(!input||!box)return;

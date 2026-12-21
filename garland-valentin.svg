@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="52" viewBox="0 0 240 52">
+  <path d="M0 4Q60 34 120 4Q180 34 240 4M60 19v8M180 19v8M120 4v11" fill="none" stroke="#a83b5d" stroke-width="1.5"/>
+  <defs><path id="heart" d="M0 11C-25-6-5-17 0-7 5-17 25-6 0 11" fill="currentColor"/></defs>
+  <use href="#heart" transform="translate(60 36)" color="#c7325a"/>
+  <use href="#heart" transform="translate(180 36)" color="#e86a8b"/>
+  <g color="#c7325a">
+    <use href="#heart" transform="translate(14 14) scale(.58)"/>
+    <use href="#heart" transform="translate(226 14) scale(.58)"/>
+    <use href="#heart" transform="translate(90 19) scale(.45)"/>
+    <use href="#heart" transform="translate(150 19) scale(.45)"/>
+  </g>
+  <g stroke="#ae4368" stroke-width="1.5" stroke-linejoin="round">
+    <rect x="104" y="17" width="32" height="22" rx="3" fill="#fffcf4"/>
+    <path d="m105 38 15-12 15 12m-30-20 15 12 15-12" fill="#fbd0da"/>
+  </g>
+  <use href="#heart" transform="translate(120 29) scale(.48)" color="#c7325a"/>
+  <path id="star" fill="#c89439" d="m31 22 2 7 6 2-6 2-2 7-2-7-6-2 6-2z"/>
+  <use href="#star" x="178"/>
+</svg>

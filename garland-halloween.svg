@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="52" viewBox="0 0 240 52">
+  <path d="M0 3Q60 26 120 3Q180 26 240 3M60 14v13M180 14v10" fill="none" stroke="#564154" stroke-width="1.5"/>
+  <path id="bat" fill="#432d48" d="M0 21q8-5 17 3l1-5 3 3h4l3-3 1 5q9-8 17-3-7 3-7 10-8-3-9 4-4-2-7 5-3-7-7-5-1-7-9-4 0-7-7-10z"/>
+  <use href="#bat" x="194"/>
+  <path fill="#ebae36" d="M131 33a14 14 0 1 1-14-19 13 13 0 0 0 14 19"/>
+  <path fill="#643557" d="m127 14 2 5 5 2-5 1-2 5-2-5-5-1 5-2z"/>
+  <path stroke="#654530" stroke-width="4" d="m61 29-3-7"/>
+  <ellipse cx="60" cy="36" rx="14" ry="11" fill="#d96217"/>
+  <ellipse cx="60" cy="36" rx="9" ry="11" fill="#ff922f"/>
+  <path fill="#38223c" d="m51 35 4-5 3 5zm11 0 3-5 4 5zm-11 3 7 1v2h4v-2l7-1q-9 13-18 0"/>
+  <path fill="#fff" stroke="#503650" stroke-width="1.7" d="M169 45V32a11 11 0 0 1 22 0v13l-6-4-5 4-5-4z"/>
+  <g fill="#412b40"><circle cx="176" cy="32" r="2"/><circle cx="184" cy="32" r="2"/></g>
+  <path id="spark" fill="#d58a1e" d="m88 17 2 7 5 2-5 2-2 7-2-7-5-2 5-2z"/>
+  <use href="#spark" x="62" y="6"/>
+</svg>

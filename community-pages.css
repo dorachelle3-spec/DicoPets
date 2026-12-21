@@ -20,6 +20,15 @@ summary { cursor: pointer; font-weight: 700; }
 form select { max-width: 100%; margin-bottom: 12px; }
 .community-tabs { display:flex;flex-wrap:wrap;gap:8px; margin:18px 0; }
 .community-tabs a { padding:8px 12px;border:1px solid #ddcdb6;border-radius:999px;text-decoration:none;font-weight:700; }
+.community-tabs a:hover { text-decoration:underline; text-underline-offset:4px; }
+.community-tabs a {background:var(--pet-card,#fffdf9);color:var(--pet-ink,#49301e);border-color:var(--pet-edge,#ddcdb6)}
+.community-tabs a[aria-current="location"] {
+  background:var(--pet-dark,#6f4214); color:white;
+  border-color:var(--pet-dark,#6f4214);
+}
+#community-signin a { display:inline-block; padding:8px 0; color:var(--pet-dark,#6f4214); font-weight:bold; }
+#community-status:empty { display:none; }
+.poll-choice span { overflow-wrap:anywhere; }
 .community-item { border:1px solid #ddcdb6;border-radius:12px;padding:14px; min-width:0; }
 .community-item h3 { margin:0 0 5px; overflow-wrap:anywhere; }
 .community-item small { display:block; }

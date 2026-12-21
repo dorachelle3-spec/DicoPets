@@ -14,12 +14,17 @@
   const profileId=params.get('membre');
   const returnPage = {messages:'messages.html',rendezvous:'rendez-vous.html?univers='+universe,communaute:'communaute.html',membre:/^[0-9a-f-]{36}$/i.test(profileId || '')?'membre.html?id='+encodeURIComponent(profileId):'communaute.html#suivis'};
   const goBackAfterLogin = () => {
+    if(loginTarget==='communaute' && ['#sondages','#races','#suivis'].includes(location.hash)){
+      location.replace('communaute.html'+location.hash);
+      return true;
+    }
     if (Object.hasOwn(returnPage,loginTarget)) { location.replace(returnPage[loginTarget]); return true; }
     return false;
   };
   if(!db){
     $('newsList').textContent='La connexion aux actualités est indisponible. Recharge la page pour réessayer.';
     $('ownerButton').onclick=()=>alert('La connexion aux actualités est indisponible.');
+    $('accountButton').onclick=()=>alert(english()?'Account unavailable. Check your connection and reload the page.':'Compte indisponible. Vérifie ta connexion et recharge la page.');
     return;
   }
 
