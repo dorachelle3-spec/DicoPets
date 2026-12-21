@@ -26,7 +26,10 @@ form select { max-width: 100%; margin-bottom: 12px; }
   background:var(--pet-dark,#6f4214); color:white;
   border-color:var(--pet-dark,#6f4214);
 }
-#community-signin a { display:inline-block; padding:8px 0; color:var(--pet-dark,#6f4214); font-weight:bold; }
+#community-signin summary {color:var(--pet-dark,#6f4214)}
+#signin-form label {margin-top:12px}
+#signin-form input {width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--pet-edge,#bd9c72)}
+#breed-status:not(:empty){font-weight:bold}
 #community-status:empty { display:none; }
 .poll-choice span { overflow-wrap:anywhere; }
 .community-item { border:1px solid #ddcdb6;border-radius:12px;padding:14px; min-width:0; }

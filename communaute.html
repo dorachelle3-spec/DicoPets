@@ -3,17 +3,27 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Communauté · DicoPets</title>
-  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=panels2">
+  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=account4">
   <script async id="community-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="communaute.js?v=panels2"></script>
-<link rel="stylesheet" href="pet-themes.css?v=festive3"><script defer src="pet-themes.js?v=festive3"></script></head>
+  <script defer src="communaute.js?v=account4"></script>
+<link rel="stylesheet" href="pet-themes.css?v=festive4"><script defer src="pet-themes.js?v=festive3"></script></head>
 <body><main>
   <nav><a href="index.html">← DicoPets</a><a href="messages.html" data-en="Write to the president">Écrire à la présidente</a></nav>
   <h1 data-en="Community">Communauté</h1>
   <div class="community-tabs" role="navigation" aria-label="Rubriques de la communauté">
     <a href="#sondages" data-en="Polls">Sondages</a><a href="#races" data-en="Suggest a breed">Proposer une race</a><a href="#suivis" data-en="Members I follow">Membres suivis</a>
   </div>
-  <p id="community-signin" hidden><a href="index.html?connexion=communaute" data-en="Sign in to participate">Connecte-toi pour participer</a></p>
+  <details id="community-signin" class="assistant-card" hidden>
+    <summary data-en="Sign in here">Me connecter ici</summary>
+    <form id="signin-form" method="post">
+      <label for="signin-email" data-en="Email">Courriel</label>
+      <input id="signin-email" type="email" autocomplete="username" required>
+      <label for="signin-password" data-en="Password">Mot de passe</label>
+      <input id="signin-password" type="password" autocomplete="current-password" required>
+      <button type="submit" data-en="Sign in">Me connecter</button>
+      <p id="signin-message" role="status"></p>
+    </form>
+  </details>
   <p id="community-status" role="status"></p>
   <button id="community-retry" type="button" hidden data-en="Try again">Réessayer</button>
   <section id="panel-sondages" class="assistant-card">
@@ -28,11 +38,12 @@
   </section>
   <section id="panel-races" class="assistant-card"><h2 data-en="Suggest a breed">Proposer une race</h2>
     <p data-en="Tell us which breed is missing. Only you and the president can read your suggestion.">Il manque une race ? Propose-la ici. Seules la présidente et la personne qui propose la race peuvent lire cette suggestion.</p>
-    <form id="breed-form" hidden><label for="breed-world" data-en="Animal">Animal</label><select id="breed-world"><option value="horse" data-en="Horse">Cheval</option><option value="dog" data-en="Dog">Chien</option><option value="cat" data-en="Cat">Chat</option></select>
+    <form id="breed-form"><label for="breed-world" data-en="Animal">Animal</label><select id="breed-world"><option value="horse" data-en="Horse">Cheval</option><option value="dog" data-en="Dog">Chien</option><option value="cat" data-en="Cat">Chat</option></select>
       <label for="breed-name" data-en="Breed name">Nom de la race</label><input id="breed-name" maxlength="100" required>
       <label for="breed-detail" data-en="Extra information (optional)">Précision (facultative)</label><textarea id="breed-detail" rows="3" maxlength="500"></textarea><button type="submit" data-en="Send suggestion">Envoyer la proposition</button>
     </form>
-    <h3 id="breed-heading" data-en="My suggestions">Mes propositions</h3><div id="breed-list" class="community-list"></div>
+    <p id="breed-status" role="status"></p>
+    <h3 id="breed-heading" hidden data-en="My suggestions">Mes propositions</h3><div id="breed-list" class="community-list"></div>
   </section>
   <section id="panel-suivis" class="assistant-card"><h2 data-en="Members I follow">Membres suivis</h2><p data-en="Find the profiles you follow here. This list is private.">Retrouve les profils que tu suis. Ta liste est privée.</p>
     <form id="member-search-form" hidden><label for="member-search" data-en="Find a member by username">Trouver un membre par son pseudo</label><input type="search" id="member-search" maxlength="40" required><button type="submit" data-en="Search">Rechercher</button></form>

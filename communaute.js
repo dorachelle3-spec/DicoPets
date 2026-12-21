@@ -20,7 +20,6 @@
       if(link===current) link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
     }
-    $('community-signin').querySelector('a').hash=current.hash;
   }
   window.addEventListener('hashchange',showPanel);
   showPanel();
@@ -61,7 +60,7 @@
   }
   async function breeds(){
     const turn=revision,host=$('breed-list');clear(host);
-    if(!signedIn()){host.textContent=signInText;return;}
+    if(!signedIn())return;
     const rows=check(await db.from('suggestions_races').select('id,auteur_id,univers,race,precision,statut,cree_le').order('cree_le',{ascending:false}).limit(100))||[];
     const authors=isOwner()&&rows.length?check(await db.from('profils_publics').select('id,pseudo').in('id',[...new Set(rows.map(x=>x.auteur_id))]))||[]:[];
     if(turn!==revision)return;
@@ -82,7 +81,48 @@
   $('member-search-form').onsubmit=async e=>{e.preventDefault();if(!signedIn())return;const turn=revision;try{const term=$('member-search').value.trim().replace(/[%_\\]/g,'');if(!term)return;const data=check(await db.from('profils_publics').select('id,pseudo,avatar_url').ilike('pseudo',term+'%').limit(15))||[];if(turn!==revision)return;const host=$('member-results');clear(host);if(!data.length)host.textContent=t('Aucun membre trouvé.','No members found.');for(const p of data)host.append(profileRow(p));}catch{status(fail);}};
   function form(id,save){$(id).onsubmit=async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button[type=submit]');if(!signedIn()||button.disabled)return;button.disabled=true;try{await save(event.currentTarget);}catch{status(fail);}finally{button.disabled=false;}};}
   form('poll-form',async form=>{if(!isOwner())return;const question=$('poll-question').value.trim(),choices=$('poll-options').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!question||choices.length<2||choices.length>5||new Set(choices.map(x=>x.toLowerCase())).size!==choices.length||choices.some(x=>x.length>100)){status(t('Écris une question et 2 à 5 choix différents (100 caractères chacun).','Enter a question and 2–5 different choices (100 characters each).'));return;}check(await db.from('sondages_presidente').insert({question,choix:choices}));form.reset();$('poll-editor').open=false;await polls();status(t('Sondage publié.','Poll published.'));});
-  form('breed-form',async form=>{const race=$('breed-name').value.trim();if(!race)return;check(await db.from('suggestions_races').insert({race,univers:$('breed-world').value,precision:$('breed-detail').value.trim()}));form.reset();await breeds();status(t('Proposition envoyée.','Suggestion sent.'));});
+  const breedButton=$('breed-form').querySelector('button');
+  const breedStatus=$('breed-status');
+  const signin=$('community-signin');
+  $('breed-form').onsubmit=async event=>{
+    event.preventDefault();
+    const race=$('breed-name').value.trim();
+    if(!race){$('breed-name').focus();return;}
+    if(!db){unavailable();return;}
+    breedButton.disabled=true;
+    try{
+      await syncAccount();
+      if(!signedIn()){
+        signin.hidden=false;
+        signin.open=true;
+        $('signin-message').textContent=t('Ta proposition reste sur cette page. Connecte-toi pour l’envoyer.','Your draft stays here. Sign in to send it.');
+        $('signin-email').focus();
+        return;
+      }
+      check(await db.from('suggestions_races').insert({race,univers:$('breed-world').value,precision:$('breed-detail').value.trim()}));
+      $('breed-form').reset();
+      breedStatus.textContent=t('Proposition envoyée.','Suggestion sent.');
+      await breeds().catch(unavailable);
+    }catch{breedStatus.textContent=t('Envoi impossible. Ton texte est conservé. Réessaie.','Could not send. Your text is still here. Try again.');}
+    finally{breedButton.disabled=false;}
+  };
+  $('breed-form').oninput=()=>{breedStatus.textContent='';};
+  $('signin-form').onsubmit=async event=>{
+    event.preventDefault();
+    const button=event.currentTarget.querySelector('button');
+    button.disabled=true;
+    $('signin-message').textContent=loading;
+    try{
+      const result=check(await db.auth.signInWithPassword({email:$('signin-email').value.trim(),password:$('signin-password').value}));
+      if(!result.session)throw new Error();
+      if(result.session.user.id!==user?.id)refresh(result.session.user);
+      if(!$('panel-races').hidden){
+        breedStatus.textContent=t('Connexion réussie. Tu peux envoyer ta proposition.','Signed in. You can now send your suggestion.');
+        if($('breed-name').value)breedButton.focus();else $('breed-name').focus();
+      }
+    }catch{$('signin-message').textContent=t('Connexion impossible. Vérifie ton courriel, ton mot de passe et ta connexion.','Could not sign in. Check your credentials and connection.');}
+    finally{button.disabled=false;}
+  };
   const retry=$('community-retry');
   const loading=t('Chargement…','Loading…');
   function unavailable(){
@@ -96,7 +136,13 @@
     user=account;
     $('community-signin').hidden=signedIn();
     $('poll-editor').hidden=!isOwner();
-    $('breed-form').hidden=!signedIn();
+    if(signedIn()){
+      signin.open=false;
+      $('signin-form').reset();
+      $('signin-message').textContent='';
+    }
+    $('breed-heading').hidden=!signedIn();
+    breedButton.textContent=signedIn()?t('Envoyer la proposition','Send suggestion'):t('Me connecter pour envoyer','Sign in to send');
     $('member-search-form').hidden=!signedIn();
     $('breed-heading').textContent=isOwner()?t('Toutes les propositions','All suggestions'):t('Mes propositions','My suggestions');
     for(const id of ['member-results','follow-list','breed-list','poll-list']) clear($(id));
@@ -114,24 +160,26 @@
       }
     }finally{clearTimeout(timer);}
   }
+  let checkId=0;
+  async function syncAccount(force=false){
+    const id=++checkId;
+    const {session}=check(await db.auth.getSession());
+    if(id!==checkId)return;
+    if(force || !revision || session?.user?.id!==user?.id)refresh(session?.user);
+  }
   function connect(){
     if(db)return;
     try{
       db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
-      db.auth.onAuthStateChange((event,session)=>{
-        if(['INITIAL_SESSION','SIGNED_OUT','SIGNED_IN'].includes(event)){
-          setTimeout(()=>{
-            if(!revision || session?.user?.id!==user?.id) refresh(session?.user);
-          },0);
-        }
-      });
-      db.auth.getSession().then(({data,error})=>{
-        if(revision)return;
-        if(error) unavailable(); else refresh(data.session?.user);
-      }).catch(()=>{if(!revision)unavailable();});
+      const recheck=()=>syncAccount().catch(unavailable);
+      db.auth.onAuthStateChange(()=>{setTimeout(recheck,0);});
+      window.addEventListener('pageshow',recheck);
+      window.addEventListener('focus',recheck);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck();});
+      recheck();
     }catch{unavailable();}
   }
-  retry.onclick=()=>{if(db && revision)refresh(user);else location.reload();};
+  retry.onclick=()=>{if(db)syncAccount(true).catch(unavailable);else location.reload();};
   status(loading);
   if(window.supabase?.createClient)connect();
   else{
