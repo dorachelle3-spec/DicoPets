@@ -18,3 +18,13 @@ summary { cursor: pointer; font-weight: 700; }
 #preview { margin-top: 18px; }
 #preview .note-list { margin: 12px 0 0; }
 form select { max-width: 100%; margin-bottom: 12px; }
+.community-tabs { display:flex;flex-wrap:wrap;gap:8px; margin:18px 0; }
+.community-tabs a { padding:8px 12px;border:1px solid #ddcdb6;border-radius:999px;text-decoration:none;font-weight:700; }
+.community-item { border:1px solid #ddcdb6;border-radius:12px;padding:14px; min-width:0; }
+.community-item h3 { margin:0 0 5px; overflow-wrap:anywhere; }
+.community-item small { display:block; }
+.poll-choice { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;margin-top:14px; }
+.poll-choice progress { width:100%;height:12px;accent-color:var(--dp-gold,#875517); }
+.poll-choice button { margin:0;padding:6px 12px; }
+#poll-form,#breed-form,#member-search-form { margin:16px 0; }
+#poll-form input,#breed-form input,#member-search-form input { display:block;width:100%;padding:9px 11px;margin-bottom:12px;border:1px solid #bd9c72;border-radius:8px;font:inherit; }

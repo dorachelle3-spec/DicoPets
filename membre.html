@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Profil membre — DicoPets</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="shared-auth.js?v=1"></script>
   <link rel="stylesheet" href="mobile-fixes.css?v=20260813">
   <style>
     body{margin:0;color:#3d291b;font:16px/1.5 Arial,sans-serif}
@@ -21,21 +21,22 @@
     .public-member :is(.badge,.favorite){background:#f2e3ca;border-radius:12px;padding:6px 10px;font-size:.875rem}
   </style>
   <script src="theme.js?v=20260913-fixes2"></script>
-<script src="lottie-loaders.js?v=20260907-audit-fixes"></script></head>
+<script src="lottie-loaders.js?v=community1"></script><link rel="stylesheet" href="pet-themes.css?v=1"><script defer src="pet-themes.js?v=1"></script></head>
 <body>
   <main class="page"><a class="back" href="index.html" id="back">← Retour à DicoPets</a><section class="card public-member" id="profile"><p class="meta">Chargement du profil…</p></section></main>
   <script>
   (()=>{
     const db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
-    const name=new URLSearchParams(location.search).get('pseudo'),box=document.getElementById('profile');
+    const params=new URLSearchParams(location.search),name=params.get('pseudo'),id=params.get('id'),box=document.getElementById('profile');
     const english=(localStorage.getItem('dicopetsLanguage') || localStorage.getItem('dicochevalLanguage'))==='en';
     const labels={world:['🌍','Explorateur du monde','World explorer'],finder:['✨','Mon cheval idéal','My ideal horse'],breed:['🐴','Passionné de races','Breed enthusiast'],quiz:['🏆','Quiz terminé','Quiz complete']};
     const esc=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const favoriteList=value=>value&&typeof value==='object'?[...new Set(Object.values(value).flat().filter(Boolean))]:[];
     document.documentElement.lang=english?'en':'fr';document.getElementById('back').textContent=english?'← Back to DicoPets':'← Retour à DicoPets';
     async function load(){
-      if(!name){box.textContent=english?'Profile not found.':'Profil introuvable.';return}
-      const {data,error}=await db.from('profils_publics').select('*').ilike('pseudo',name).limit(1);const profile=data?.[0];
+      if(!id&&!name){box.textContent=english?'Profile not found.':'Profil introuvable.';return}
+      const query=db.from('profils_publics').select('*');
+      const {data,error}=await (id?query.eq('id',id):query.ilike('pseudo',name.replace(/[\\%_]/g,c=>'\\'+c))).limit(1);const profile=data?.[0];
       if(error||!profile){box.innerHTML='<p>'+(english?'This profile cannot be found yet.':'Ce profil est introuvable ou n’est pas encore public.')+'</p>';return}
       const joined=new Intl.DateTimeFormat(english?'en-US':'fr-CA',{year:'numeric',month:'long',day:'numeric'}).format(new Date(profile.membre_depuis));
       const badges=Array.isArray(profile.badges)?profile.badges:[],favorites=favoriteList(profile.favorites);
@@ -48,8 +49,22 @@
           <div><h1>${esc(profile.pseudo)}</h1><p class="meta">${english ? 'Member since ' : 'Membre depuis le '}${joined}</p></div>
           <p class="points">${points} ${points === 1 ? 'point' : 'points'}</p>
         </div>
+        <div id="follow-actions" style="margin-top:16px"></div>
         <details open><summary>${english ? 'Favourite breeds' : 'Races préférées'}</summary><div class="favorites">${favoritesHtml}</div></details>
         <details><summary>Badges</summary><div class="badges">${badgesHtml || (english ? 'No badges yet.' : 'Aucun badge pour le moment.')}</div></details>`;
+      const host=document.getElementById('follow-actions');
+      const {data:auth}=await db.auth.getUser();const user=auth.user;
+      if(user?.id===profile.id)return;
+      if(!user||user.is_anonymous){const link=document.createElement('a');link.href='index.html?connexion=membre&membre='+encodeURIComponent(profile.id);link.textContent=english?'Sign in to follow':'Connecte-toi pour suivre';host.append(link);return;}
+      const button=document.createElement('button');button.type='button';button.style.cssText='padding:10px 16px;border-radius:10px;cursor:pointer;font:inherit;font-weight:700';
+      const info=document.createElement('p');info.setAttribute('role','status');
+      const list=document.createElement('a');list.href='communaute.html#suivis';list.textContent=english?'My followed members':'Mes membres suivis';
+      const {data:follow,error:followError}=await db.from('membres_suivis').select('suivi_id').eq('membre_id',user.id).eq('suivi_id',profile.id).maybeSingle();
+      if(followError){host.textContent=english?'Following unavailable.':'Abonnement indisponible.';return;}
+      let followed=!!follow;
+      const label=()=>{button.textContent=followed?(english?'Unfollow':'Ne plus suivre'):(english?'Follow member':'Suivre ce membre');button.setAttribute('aria-pressed',String(followed));};label();
+      button.onclick=async()=>{button.disabled=true;try{const result=followed?await db.from('membres_suivis').delete().eq('membre_id',user.id).eq('suivi_id',profile.id):await db.from('membres_suivis').insert({suivi_id:profile.id});if(result.error)throw result.error;followed=!followed;label();}catch{info.textContent=english?'Unable to update.':'Impossible de modifier le suivi.';}finally{button.disabled=false;}};
+      host.append(button,document.createTextNode('  '),list,info);
     }
     load();
   })();

@@ -27,6 +27,12 @@
     'Belgique':[[50.6,4.7],['Berger belge malinois','Schipperke']],
     'Écosse':[[57,-4],['Golden Retriever','Border Collie']]
   };
+  if(!window.L){
+    const panel=document.getElementById('dogMap');panel.style.height='auto';panel.style.minHeight='0';panel.style.padding='18px';
+    const intro=document.createElement('p');intro.textContent='La carte ne charge pas. Tu peux quand même consulter les races par pays.';panel.append(intro);
+    for(const [country,[,breeds]] of Object.entries(countries)){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=country;details.append(summary);for(const name of breeds){const a=document.createElement('a');a.href='dicochien.html?section=races&breed='+encodeURIComponent(name);a.textContent=name;a.style.display='block';details.append(a);}panel.append(details);}
+    return;
+  }
   const map=L.map('dogMap',{worldCopyJump:true,minZoom:2,maxZoom:7}).setView([25,8],2);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
   const icon=L.divIcon({className:'',html:'<span class="paw-marker">🐾</span>',iconSize:[36,36],iconAnchor:[18,18]});

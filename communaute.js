@@ -1,0 +1,75 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const db = window.supabase?.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
+  const OWNER = 'f22161e4-7528-4fd2-9860-a18be084b1f6';
+  const en = localStorage.getItem('dicopetsLanguage') === 'en';
+  const t = (fr,english) => en ? english : fr;
+  document.documentElement.lang = en ? 'en' : 'fr';
+  if (en) document.querySelectorAll('[data-en]').forEach(e => e.textContent=e.dataset.en);
+  let user, revision=0;
+  const status = msg => $('community-status').textContent=msg;
+  const el = (tag,txt,cls) => {const x=document.createElement(tag);if(txt)x.textContent=txt;if(cls)x.className=cls;return x;};
+  const clear = x => x.replaceChildren();
+  const caption={horse:t('Cheval','Horse'),dog:t('Chien','Dog'),cat:t('Chat','Cat')};
+  const state={pending:t('En attente','Pending'),accepted:t('Retenue','Accepted'),declined:t('Non retenue','Declined')};
+  const check = result => {if(result.error)throw result.error;return result.data;};
+  const signedIn = () => !!user && !user.is_anonymous;
+  const isOwner = () => user?.id===OWNER;
+  const signInText=t('Connecte-toi pour participer.','Sign in to participate.');
+  const fail=t('Impossible de terminer cette action. Réessaie.','Could not complete that action. Try again.');
+  function profileLink(p){const a=el('a',p.pseudo || t('Membre','Member'));a.href='membre.html?id='+encodeURIComponent(p.id);return a;}
+  function profileRow(p){const row=el('div',null,'community-head'),img=el('img');img.alt='';img.loading='lazy';const src=p.avatar_url||'';img.src=/^assets\/avatar-(?:0|5|10|15)\.png$/.test(src)||src.startsWith('https://mmxdlnfntpufwwkdvgzc.supabase.co/storage/v1/object/public/avatars/')?src:'assets/avatar-0.png';img.onerror=()=>{img.onerror=null;img.src='assets/avatar-0.png';};row.append(img,profileLink(p));return row;}
+  function action(label,run){const b=el('button',label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await run();}catch{status(fail);}finally{b.disabled=false;}};return b;}
+  async function polls(){
+    const turn=revision;
+    const list=check(await db.from('sondages_presidente').select('id,question,choix,ferme,cree_le,sondages_resultats(choix,total)').order('cree_le',{ascending:false}).limit(100))||[];
+    const votes=signedIn()?check(await db.from('sondages_votes').select('sondage_id,choix').eq('membre_id',user.id))||[]:[];
+    if(turn!==revision)return;
+    const host=$('poll-list');clear(host);
+    if(!list.length)host.textContent=t('Aucun sondage pour le moment.','No polls yet.');
+    for(const poll of list){
+      const box=el('article',null,'community-item');box.append(el('h3',poll.question),el('small',poll.ferme?t('Terminé','Closed'):t('Ouvert','Open')));
+      const totals=new Map((poll.sondages_resultats||[]).map(x=>[x.choix,Number(x.total)]));const total=[...totals.values()].reduce((a,b)=>a+b,0);
+      const voted=votes.find(v=>v.sondage_id===poll.id);
+      poll.choix.forEach((label,i)=>{
+        const row=el('div',null,'poll-choice');const votes=totals.get(i+1)||0;const pct=total?Math.round(votes/total*100):0;
+        row.append(el('span',label+(voted?.choix===i+1?t(' (ton vote)',' (your vote)'):'')),el('small',`${votes} · ${pct}%`));
+        const bar=el('progress');bar.max=100;bar.value=pct;bar.setAttribute('aria-label',label);row.append(bar);
+        if(!poll.ferme&&!voted&&signedIn())row.append(action(t('Voter','Vote'),async()=>{if(!confirm(t('Confirmer ce vote ? Tu ne pourras pas le modifier.','Confirm your vote? You cannot change it.')))return;check(await db.from('sondages_votes').insert({sondage_id:poll.id,choix:i+1}));await polls();}));box.append(row);
+      });
+      box.append(el('p',`${total} ${t('vote(s)','vote(s)')}`));
+      if(isOwner()&&!poll.ferme)box.append(action(t('Terminer le sondage','Close poll'),async()=>{if(!confirm(t('Terminer ce sondage ?','Close this poll?')))return;check(await db.from('sondages_presidente').update({ferme:true}).eq('id',poll.id).select('id').single());await polls();}));
+      if(isOwner())box.append(action(t('Supprimer','Delete'),async()=>{if(!confirm(t('Supprimer ce sondage et ses votes ?','Delete this poll and its votes?')))return;check(await db.from('sondages_presidente').delete().eq('id',poll.id).select('id').single());await polls();}));
+      host.append(box);
+    }
+  }
+  async function breeds(){
+    const turn=revision,host=$('breed-list');clear(host);
+    if(!signedIn()){host.textContent=signInText;return;}
+    const rows=check(await db.from('suggestions_races').select('id,auteur_id,univers,race,precision,statut,cree_le').order('cree_le',{ascending:false}).limit(100))||[];
+    const authors=isOwner()&&rows.length?check(await db.from('profils_publics').select('id,pseudo').in('id',[...new Set(rows.map(x=>x.auteur_id))]))||[]:[];
+    if(turn!==revision)return;
+    if(!rows.length)host.textContent=t('Aucune proposition.','No suggestions.');
+    for(const row of rows){const card=el('article',null,'community-item');card.append(el('h3',row.race),el('small',`${caption[row.univers]} · ${state[row.statut]}`));if(row.precision)card.append(el('p',row.precision,'community-text'));const author=authors.find(p=>p.id===row.auteur_id);if(author)card.append(profileLink(author));
+      if(isOwner()){const actions=el('div',null,'community-actions');for(const key of ['accepted','declined','pending'].filter(s=>s!==row.statut)){actions.append(action(state[key],async()=>{check(await db.from('suggestions_races').update({statut:key}).eq('id',row.id).select('id').single());await breeds();}));}card.append(actions);}
+      if(row.auteur_id===user.id||isOwner())card.append(action(t('Supprimer','Delete'),async()=>{if(!confirm(t('Supprimer cette proposition ?','Delete this suggestion?')))return;check(await db.from('suggestions_races').delete().eq('id',row.id).select('id').single());await breeds();}));host.append(card);
+    }
+  }
+  async function follows(){
+    const turn=revision,host=$('follow-list');clear(host);if(!signedIn()){host.textContent=signInText;return;}
+    const rows=check(await db.from('membres_suivis').select('suivi_id').eq('membre_id',user.id).order('cree_le',{ascending:false}).limit(200))||[];
+    const profiles=rows.length?check(await db.from('profils_publics').select('id,pseudo,avatar_url').in('id',rows.map(r=>r.suivi_id)))||[]:[];
+    if(turn!==revision)return;
+    if(!profiles.length)host.textContent=t('Tu ne suis encore aucun membre.','You’re not following anyone yet.');
+    for(const p of profiles){const card=el('div',null,'community-item');card.append(profileRow(p),action(t('Ne plus suivre','Unfollow'),async()=>{check(await db.from('membres_suivis').delete().eq('membre_id',user.id).eq('suivi_id',p.id).select('suivi_id').single());await follows();clear($('member-results'));}));host.append(card);}
+  }
+  $('member-search-form').onsubmit=async e=>{e.preventDefault();if(!signedIn())return;const turn=revision;try{const term=$('member-search').value.trim().replace(/[%_\\]/g,'');if(!term)return;const data=check(await db.from('profils_publics').select('id,pseudo,avatar_url').ilike('pseudo',term+'%').limit(15))||[];if(turn!==revision)return;const host=$('member-results');clear(host);if(!data.length)host.textContent=t('Aucun membre trouvé.','No members found.');for(const p of data)host.append(profileRow(p));}catch{status(fail);}};
+  function form(id,save){$(id).onsubmit=async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button[type=submit]');if(!signedIn()||button.disabled)return;button.disabled=true;try{await save(event.currentTarget);}catch{status(fail);}finally{button.disabled=false;}};}
+  form('poll-form',async form=>{if(!isOwner())return;const question=$('poll-question').value.trim(),choices=$('poll-options').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!question||choices.length<2||choices.length>5||new Set(choices.map(x=>x.toLowerCase())).size!==choices.length||choices.some(x=>x.length>100)){status(t('Écris une question et 2 à 5 choix différents (100 caractères chacun).','Enter a question and 2–5 different choices (100 characters each).'));return;}check(await db.from('sondages_presidente').insert({question,choix:choices}));form.reset();$('poll-editor').open=false;await polls();status(t('Sondage publié.','Poll published.'));});
+  form('breed-form',async form=>{const race=$('breed-name').value.trim();if(!race)return;check(await db.from('suggestions_races').insert({race,univers:$('breed-world').value,precision:$('breed-detail').value.trim()}));form.reset();await breeds();status(t('Proposition envoyée.','Suggestion sent.'));});
+  async function refresh(){revision++;$('community-signin').hidden=signedIn();$('poll-editor').hidden=!isOwner();$('breed-form').hidden=!signedIn();$('member-search-form').hidden=!signedIn();$('breed-heading').textContent=isOwner()?t('Toutes les propositions','All suggestions'):t('Mes propositions','My suggestions');clear($('member-results'));clear($('follow-list'));clear($('breed-list'));clear($('poll-list'));try{await Promise.all([polls(),breeds(),follows()]);}catch{status(fail);}}
+  if(!db){status(fail);return;}
+  db.auth.getUser().then(({data})=>{user=data.user;refresh();}).catch(()=>refresh());
+  db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user.id!==user?.id)){user=session?.user;setTimeout(refresh,0);}});
+})();

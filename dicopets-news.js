@@ -11,7 +11,8 @@
   const params = new URLSearchParams(location.search);
   const loginTarget = params.get('connexion');
   const universe = ['horse','dog','cat'].includes(params.get('univers')) ? params.get('univers') : 'horse';
-  const returnPage = {messages:'messages.html',rendezvous:'rendez-vous.html?univers='+universe};
+  const profileId=params.get('membre');
+  const returnPage = {messages:'messages.html',rendezvous:'rendez-vous.html?univers='+universe,communaute:'communaute.html',membre:/^[0-9a-f-]{36}$/i.test(profileId || '')?'membre.html?id='+encodeURIComponent(profileId):'communaute.html#suivis'};
   const goBackAfterLogin = () => {
     if (Object.hasOwn(returnPage,loginTarget)) { location.replace(returnPage[loginTarget]); return true; }
     return false;

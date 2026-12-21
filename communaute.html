@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Communauté · DicoPets</title>
+  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=community1">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="shared-auth.js?v=1"></script><script defer src="communaute.js?v=1"></script>
+<link rel="stylesheet" href="pet-themes.css?v=1"><script defer src="pet-themes.js?v=1"></script></head>
+<body><main>
+  <nav><a href="index.html">← DicoPets</a><a href="messages.html" data-en="Write to the president">Écrire à la présidente</a></nav>
+  <h1 data-en="Community">Communauté</h1>
+  <div class="community-tabs" role="navigation" aria-label="Rubriques de la communauté">
+    <a href="#sondages" data-en="Polls">Sondages</a><a href="#races" data-en="Suggest a breed">Proposer une race</a><a href="#suivis" data-en="Members I follow">Membres suivis</a>
+  </div>
+  <p id="community-signin" hidden><a href="index.html?connexion=communaute" data-en="Sign in to participate">Connecte-toi pour participer</a></p>
+  <p id="community-status" role="status"></p>
+  <section id="sondages" class="assistant-card">
+    <h2 data-en="President’s polls">Sondages de la présidente</h2>
+    <p data-en="Vote for the ideas you prefer. Your vote is private; the totals are public.">Vote pour tes idées préférées. Ton vote est privé, les résultats sont publics.</p>
+    <details id="poll-editor" hidden><summary data-en="Create a poll">Créer un sondage</summary>
+      <form id="poll-form"><label for="poll-question" data-en="Question">Question</label><input id="poll-question" required maxlength="200">
+      <label for="poll-options" data-en="Choices (2 to 5, one per line)">Choix (2 à 5, un par ligne)</label><textarea id="poll-options" rows="5" maxlength="504" required></textarea>
+      <button type="submit" data-en="Publish poll">Publier le sondage</button></form>
+    </details>
+    <div id="poll-list" class="community-list" aria-live="polite"></div>
+  </section>
+  <section id="races" class="assistant-card"><h2 data-en="Suggest a breed">Proposer une race</h2>
+    <p data-en="Tell us which breed is missing. Only you and the president can read your suggestion.">Il manque une race ? Propose-la ici. Seules la présidente et la personne qui propose la race peuvent lire cette suggestion.</p>
+    <form id="breed-form" hidden><label for="breed-world" data-en="Animal">Animal</label><select id="breed-world"><option value="horse" data-en="Horse">Cheval</option><option value="dog" data-en="Dog">Chien</option><option value="cat" data-en="Cat">Chat</option></select>
+      <label for="breed-name" data-en="Breed name">Nom de la race</label><input id="breed-name" maxlength="100" required>
+      <label for="breed-detail" data-en="Extra information (optional)">Précision (facultative)</label><textarea id="breed-detail" rows="3" maxlength="500"></textarea><button type="submit" data-en="Send suggestion">Envoyer la proposition</button>
+    </form>
+    <h3 id="breed-heading" data-en="My suggestions">Mes propositions</h3><div id="breed-list" class="community-list"></div>
+  </section>
+  <section id="suivis" class="assistant-card"><h2 data-en="Members I follow">Membres suivis</h2><p data-en="Find the profiles you follow here. This list is private.">Retrouve les profils que tu suis. Ta liste est privée.</p>
+    <form id="member-search-form" hidden><label for="member-search" data-en="Find a member by username">Trouver un membre par son pseudo</label><input type="search" id="member-search" maxlength="40" required><button type="submit" data-en="Search">Rechercher</button></form>
+    <div id="member-results" class="community-list"></div><div id="follow-list" class="community-list"></div>
+  </section>
+</main></body></html>

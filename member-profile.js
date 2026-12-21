@@ -42,6 +42,14 @@
         </div>
         <div class="member-sections">
           <details>
+            <summary data-member-en="Community">Communauté</summary>
+            <div class="member-section-content member-notebooks">
+              <a href="communaute.html#suivis" data-member-en="Members I follow">Membres suivis</a>
+              <a href="communaute.html#races" data-member-en="Suggest a breed">Proposer une race</a>
+              <a href="communaute.html#sondages" data-member-en="President’s polls">Sondages de la présidente</a>
+            </div>
+          </details>
+          <details>
             <summary data-member-en="My notebooks">Mes carnets</summary>
             <div class="member-section-content member-notebooks">
               <div>
@@ -159,6 +167,8 @@
   }
   async function refreshButton() {
     const {data: {user}} = await db.auth.getUser();
+    button.removeAttribute('data-fr');button.removeAttribute('data-en');
+    button.textContent = user ? t('Mon espace membre', 'My member area') : t('Se connecter', 'Sign in');
     const {count} = user
       ? await db.from('notifications').select('id', {count: 'exact', head: true}).eq('destinataire_id', user.id).eq('lu', false)
       : {count: 0};
@@ -353,6 +363,7 @@
     if (button.hidden) $('accountButton')?.focus();
   });
   window.addEventListener('dicopets-language-change', translate);
+  window.addEventListener('pageshow', refreshButton);
   for (const id of ['language', 'languageHero']) {
     $(id)?.addEventListener('change', () => setTimeout(translate, 0));
   }

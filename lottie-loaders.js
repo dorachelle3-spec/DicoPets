@@ -149,7 +149,7 @@
 
   const scan = root => {
     if (root instanceof HTMLElement && root.matches(candidates)) enhanceLoadingElement(root);
-    root.querySelectorAll?.(candidates).forEach(enhanceLoadingElement);
+    root?.querySelectorAll?.(candidates).forEach(enhanceLoadingElement);
   };
   const startInlineLoaders = () => {
     scan(document.body);
