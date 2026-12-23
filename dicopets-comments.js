@@ -25,7 +25,7 @@
   function markup(comment,user,reply=false){
     const official=comment.auteur_id===OWNER,canEdit=!!user&&user.id===comment.auteur_id,canDelete=!!user&&(canEdit||user.id===OWNER);
     const avatar=comment.avatar_url?`<img src="${esc(comment.avatar_url)}" alt="">`:`<span>${official?'D':esc((comment.pseudo||'V').charAt(0).toUpperCase())}</span>`;
-    const name=official?'<span class="official-badge">DicoPets · Propriétaire</span>':`<b>${esc(comment.pseudo||'Visiteur')}</b>`;
+    const name=official?'<span class="official-badge">👑 DicoPets · Présidente</span>':`<b>${esc(comment.pseudo||'Visiteur')}</b>`;
     const actions=(canEdit||canDelete||(!reply&&user))?`<div class="comment-actions">${canEdit?`<button class="button button-ghost" data-edit-comment="${comment.id}">${en()?'Edit':'Modifier'}</button>`:''}${canDelete?`<button class="button button-danger" data-delete-comment="${comment.id}">${en()?'Delete':'Supprimer'}</button>`:''}${!reply&&user?`<button class="button button-ghost" type="button" data-reply-comment="${comment.id}">${en()?'Reply':'Répondre'}</button>`:''}</div>`:'';
     return `<article class="comment ${reply?'reply':''}" data-comment="${comment.id}"><a class="comment-avatar" href="membre.html?pseudo=${encodeURIComponent(comment.pseudo||'')}">${avatar}</a><div class="comment-main">${name} · <small>${formatDate(comment.cree_le)}</small><br><span class="comment-content">${esc(comment.contenu)}</span>${actions}</div></article>`;
   }

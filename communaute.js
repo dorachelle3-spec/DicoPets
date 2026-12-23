@@ -12,7 +12,7 @@
   const status = msg => $('community-status').textContent=msg;
   const links = [...document.querySelectorAll('.community-tabs a')];
   function showPanel(){
-    const current = links.find(a=>a.hash===location.hash) || links[0];
+    const current = links.find(a=>a.hash===location.hash) || links.find(a=>a.hash==='#sondages');
     for(const link of links){
       const panel = $('panel-'+link.hash.slice(1));
       panel.hidden = link!==current;
@@ -32,7 +32,7 @@
   const isOwner = () => user?.id===OWNER;
   const signInText=t('Connecte-toi pour participer.','Sign in to participate.');
   const fail=t('Impossible de terminer cette action. Réessaie.','Could not complete that action. Try again.');
-  function profileLink(p){const a=el('a',p.pseudo || t('Membre','Member'));a.href='membre.html?id='+encodeURIComponent(p.id);return a;}
+  function profileLink(p){const a=el('a',p.pseudo || t('Membre','Member'),p.id===OWNER?'verified-president':'');a.href='membre.html?id='+encodeURIComponent(p.id);return a;}
   function profileRow(p){const row=el('div',null,'community-head'),img=el('img');img.alt='';img.loading='lazy';const src=p.avatar_url||'';img.src=/^assets\/avatar-(?:0|5|10|15)\.png$/.test(src)||src.startsWith('https://mmxdlnfntpufwwkdvgzc.supabase.co/storage/v1/object/public/avatars/')?src:'assets/avatar-0.png';img.onerror=()=>{img.onerror=null;img.src='assets/avatar-0.png';};row.append(img,profileLink(p));return row;}
   function action(label,run){const b=el('button',label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await run();}catch{status(fail);}finally{b.disabled=false;}};return b;}
   async function polls(){
@@ -217,6 +217,7 @@
     feedback.textContent='';
     searchRequest++;
     $('community-signin').hidden=signedIn();
+    if(db.rpc)window.clubWall(db,signedIn()?user:null,isOwner(),en);
     $('poll-editor').hidden=!isOwner();
     if(signedIn()){
       signin.open=false;

@@ -1,4 +1,51 @@
-/* Seven light palettes; beige deliberately retains the established site design. */
+/* Each palette keeps a light reading surface and a dark contrast colour. */
+.dp-banner{height:clamp(100px,18vw,168px);margin:12px 0 18px;border-radius:16px}
+[data-banner]{background-size:cover;background-position:center}
+[data-banner="cheval"]{background-image:url("assets/hero-dicocheval.png");background-position:50% 39%}
+[data-banner="chat"]{background-image:url("assets/dicopets-chat.jpg");background-position:50% 35%}
+[data-banner="chien"]{background-image:url("assets/dicopets-chien.jpg")}
+[data-banner="nuit"]{background-color:#272052;background-image:radial-gradient(#ffdf95 1px,transparent 2px),radial-gradient(#faf3ff 1px,transparent 2px),linear-gradient(120deg,#191534,#624797);background-size:39px 43px,61px 24px,cover}
+[data-banner="floral"]{background-color:#fce2dc;background-image:radial-gradient(circle at 25% 30%,#ffd199 5%,#c05e74 6% 14%,transparent 15%),radial-gradient(circle at 75% 70%,#ffefb9 6%,#e08a9d 7% 18%,transparent 19%);background-size:68px 56px}
+img[data-frame="or"]{box-shadow:0 0 0 3px #fff,0 0 0 6px #c18d2e!important}
+img[data-frame="rubis"]{box-shadow:0 0 0 3px #ab173c,0 0 0 6px #ffcaca!important}
+img[data-frame="aurore"]{box-shadow:-3px -3px 0 2px #7adacf,3px 3px 0 2px #9062cf!important}
+img[data-frame="etoile"]{outline:3px dotted #ffd579;outline-offset:2px;box-shadow:0 0 0 6px #33276d!important}
+.dp-catalog,#ownerStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:12px}
+#memberModal .dp-catalog button{margin:0;padding:14px 7px!important;font-size:13px!important;white-space:normal;cursor:pointer;border-radius:14px;display:grid;justify-items:center;gap:12px}
+#memberModal .dp-catalog button[aria-pressed=true]{outline:2px solid var(--pet-accent,#90591b);outline-offset:3px;opacity:1}
+.dp-catalog img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+#memberModal #dpShop .dp-catalog button{background:var(--pet-card,#fffaf1)!important;color:var(--pet-ink,#37271b)!important;border:1px solid var(--pet-edge,#d9bd97)!important;box-shadow:none!important}
+#memberModal #dpShop .dp-catalog button[aria-pressed=true]{background:var(--pet-soft,#f5e6cb)!important}
+#memberModal #dpShop .dp-catalog button span{color:var(--pet-ink,#37271b)!important;font-weight:700}
+#memberModal #dpShop h3{margin:16px 0 12px}
+#memberModal #ownerDashboard[hidden],#memberModal #ownerCrown[hidden]{display:none!important}
+#memberModal .member-notification a{color:var(--pet-dark,#61411e)!important;font-weight:700;text-decoration:underline}
+#accountButton[data-unread]::after{content:attr(data-unread);display:inline-block;margin-left:8px;border-radius:12px;padding:1px 6px;color:white;background:#a01532;font-size:13px}
+.dp-catalog [data-banner]{width:100%;height:54px;border-radius:8px}
+.dp-catalog [data-banner=""]{border:1px dashed currentColor}
+#ownerStats div{border-radius:14px;padding:16px;background:var(--pet-soft,#f9eacf)}
+#ownerStats strong{display:block;font-size:1.65rem}
+#ownerStats p{grid-column:1/-1}
+#followerList{display:grid;gap:10px;overflow-wrap:anywhere}
+.dp-crown{color:#b87805!important;font-family:Georgia,serif;text-shadow:0 1px #fbd270}
+html[data-dp-palette="soleil"]{--pet-bg:#fff1e5;--pet-soft:#ffdeca;--pet-card:#fffaf6;--pet-edge:#e9af96;--pet-ink:#4c242c;--pet-muted:#77443d;--pet-accent:#a53f38;--pet-dark:#75273d;--pet-decor:#c75520}
+html[data-dp-palette="ocean"]{--pet-bg:#e1f5f6;--pet-soft:#c3e9ee;--pet-card:#f9ffff;--pet-edge:#8fc5ce;--pet-ink:#103747;--pet-muted:#335967;--pet-accent:#046578;--pet-dark:#063d58;--pet-decor:#09807d}
+html[data-dp-palette="foret"]{--pet-bg:#eaf4e7;--pet-soft:#d1e7ce;--pet-card:#fafff7;--pet-edge:#93baa2;--pet-ink:#173e31;--pet-muted:#44614a;--pet-accent:#30614c;--pet-dark:#103f34;--pet-decor:#a27b23}
+html[data-dp-palette="galaxie"]{--pet-bg:#ebeaff;--pet-soft:#dbd9ff;--pet-card:#fcfbff;--pet-edge:#b9afe2;--pet-ink:#242045;--pet-muted:#504675;--pet-accent:#52338a;--pet-dark:#201a54;--pet-decor:#8a3988}
+html[data-dp-palette="printemps"]{--pet-bg:#f9f7e4;--pet-soft:#f7e2e8;--pet-card:#fffcf7;--pet-edge:#dfb9c3;--pet-ink:#3f3921;--pet-muted:#535f32;--pet-accent:#8d3859;--pet-dark:#3c5826;--pet-decor:#bd4963}
+html[data-dp-palette="automne"]{--pet-bg:#fff1d8;--pet-soft:#f6d4ac;--pet-card:#fffaf2;--pet-edge:#dda576;--pet-ink:#442414;--pet-muted:#76402e;--pet-accent:#943d15;--pet-dark:#652e1b;--pet-decor:#ae4618}
+.dp-weather{pointer-events:none!important;position:fixed;inset:0;overflow:hidden;z-index:12;contain:strict}
+.dp-weather i{pointer-events:none;position:absolute;top:-32px;animation:dp-drift 12s linear infinite;font-style:normal;opacity:.56;color:var(--pet-decor)}
+html[data-dp-palette="noel"] .dp-weather i{color:white;text-shadow:0 1px 3px #2f626f}
+@keyframes dp-drift{0%{transform:translate(0,0)}50%{transform:translate(24px,52vh) rotate(110deg)}100%{transform:translate(-10px,calc(100vh + 64px)) rotate(240deg)}}
+@media(prefers-reduced-motion:reduce),print{.dp-weather{display:none}}
+@media(max-width:600px){.dp-weather i:nth-child(even){display:none}}
+html[data-dp-palette="soleil"] .dp-theme-picker label::before{content:'🌅  '}
+html[data-dp-palette="ocean"] .dp-theme-picker label::before{content:'🌊  '}
+html[data-dp-palette="foret"] .dp-theme-picker label::before{content:'🌿  '}
+html[data-dp-palette="galaxie"] .dp-theme-picker label::before{content:'🌌  '}
+html[data-dp-palette="printemps"] .dp-theme-picker label::before{content:'🌷  '}
+html[data-dp-palette="automne"] .dp-theme-picker label::before{content:'🍁  '}
 .dp-theme-picker{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:6px 0;margin:6px auto;max-width:1120px;width:calc(100% - 32px);font:600 14px/1.4 Arial,sans-serif;color:#49301e}
 .dp-theme-picker label{margin:0;font-weight:700}
 .dp-theme-picker select{min-width:116px;max-width:100%;padding:8px 10px;border:1px solid #cfb28b;border-radius:10px;background:#fffdf8;color:#49301e;font:inherit}

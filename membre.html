@@ -22,7 +22,7 @@
     .public-member :is(.badge,.favorite){background:#f2e3ca;border-radius:12px;padding:6px 10px;font-size:.875rem}
   </style>
   <script src="theme.js?v=20260913-fixes2"></script>
-<script src="lottie-loaders.js?v=community1"></script><link rel="stylesheet" href="pet-themes.css?v=festive4"><script defer src="pet-themes.js?v=festive3"></script></head>
+<script src="lottie-loaders.js?v=community1"></script><link rel="stylesheet" href="pet-themes.css?v=club1"><script defer src="pet-themes.js?v=club1"></script></head>
 <body>
   <main class="page"><a class="back" href="index.html" id="back">← Retour à DicoPets</a><section class="card public-member" id="profile"><p class="meta">Chargement du profil…</p></section></main>
   <script>
@@ -45,6 +45,7 @@
       const favoritesHtml=favorites.length?favorites.map(race=>'<span class="favorite">'+esc(race)+'</span>').join(''):'<span class="meta">'+(english?'No favourite breeds yet.':'Aucune race favorite pour le moment.')+'</span>';
       const points = Number(profile.points) || 0;
       box.innerHTML = `
+        <div id="publicBanner" class="dp-banner" hidden></div>
         <div class="public-member-header">
           <img class="avatar" src="${esc(profile.avatar_url || 'assets/avatar-0.png')}" alt="">
           <div><h1>${esc(profile.pseudo)}</h1><p class="meta">${english ? 'Member since ' : 'Membre depuis le '}${joined}</p></div>
@@ -54,6 +55,17 @@
         <details open><summary>${english ? 'Favourite breeds' : 'Races préférées'}</summary><div class="favorites">${favoritesHtml}</div></details>
         <details><summary>Badges</summary><div class="badges">${badgesHtml || (english ? 'No badges yet.' : 'Aucun badge pour le moment.')}</div></details>`;
       const host=document.getElementById('follow-actions');
+      if(profile.id==='f22161e4-7528-4fd2-9860-a18be084b1f6'){
+        const crown=document.createElement('span');
+        crown.className='dp-crown';crown.textContent='♛ ';crown.title=english?'Verified president':'Présidente certifiée';
+        box.querySelector('h1').prepend(crown);
+      }
+      if(db.rpc)db.from('dp_styles').select('cadre,banniere').eq('id',profile.id).maybeSingle().then(({data})=>{
+        if(!data||!host.isConnected)return;
+        box.querySelector('.avatar').dataset.frame=data.cadre;
+        const banner=document.getElementById('publicBanner');
+        banner.dataset.banner=data.banniere;banner.hidden=!data.banniere;
+      });
       const {data:auth}=await db.auth.getSession();const user=auth.session?.user;
       if(user?.id===profile.id){host.textContent=english?'Your profile':'Ton profil';return;}
       if(!user||user.is_anonymous){const link=document.createElement('a');link.href='index.html?connexion=membre&membre='+encodeURIComponent(profile.id);link.textContent=english?'Sign in to follow':'Connecte-toi pour suivre';host.append(link);return;}

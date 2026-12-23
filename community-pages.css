@@ -1,3 +1,4 @@
+.verified-president::before { content:"♛ ";color:#a76c09; }
 summary { cursor: pointer; font-weight: 700; }
 .community-list { display: grid; gap: 14px; margin-top: 18px; }
 .community-list .assistant-card { margin: 0; }
@@ -6,6 +7,22 @@ summary { cursor: pointer; font-weight: 700; }
 .follow-row .community-head {min-width:0;overflow-wrap:anywhere}
 .follow-row img {flex-shrink:0}
 .follow-row button {margin:0}
+#photo-entry {margin-top:20px}
+#photo-form label {margin-top:14px}
+#photo-form input:not([type=checkbox]) {display:block;box-sizing:border-box;max-width:100%;border:1px solid var(--pet-edge,#c9ad90);border-radius:8px;padding:10px;font:inherit;width:100%}
+#wall,#advent {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+#wall article,#winners article {overflow:hidden;border-radius:16px;border:1px solid var(--pet-edge,#ddcdb6);background:var(--pet-card,#fffaf1);overflow-wrap:anywhere}
+#wall img,#winners img {display:block;width:100%;object-fit:contain;max-height:430px;background:var(--pet-soft,#f4ead9)}
+#wall article>div,#winners article>div{padding:16px}
+#wall article h3,#winners article h3 {margin:0 0 6px}
+#wall article button,#winners article button {margin-right:6px}
+#advent {grid-template-columns:repeat(6,1fr);gap:8px}
+#advent button {padding:8px 2px;min-height:64px;font-size:18px;margin:0}
+html[data-dp-palette] body #advent button {background:#22523d!important;color:white!important}
+html[data-dp-palette] body #advent button:nth-child(3n+1) {background:#a41329!important}
+html[data-dp-palette] body #advent button:disabled {background:#efe6d3!important;color:#62482d!important;cursor:default}
+#gift:not(:empty){padding:16px;border-left:4px solid #bd8633;background:var(--pet-soft,#f8ecd6)}
+@media(max-width:490px){#advent{grid-template-columns:repeat(4,1fr)}}
 .community-head img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; background: #efdfc7; }
 .community-head p { margin: 0; }
 .community-head small { display: block; color: #694d37; }

@@ -23,9 +23,11 @@
           <h2 id="memberTitle" data-member-en="My member area">Mon espace membre</h2>
           <button type="button" class="member-close" id="memberClose" aria-label="Fermer">×</button>
         </header>
+        <div class="dp-banner" id="myBanner" hidden></div>
         <div class="member-overview">
           <img id="memberAvatar" class="member-avatar" alt="Photo de profil">
           <div class="member-identity">
+            <strong id="ownerCrown" hidden>👑 DicoPets · Présidente</strong>
             <label for="memberPseudo" data-member-en="Username">Pseudo</label>
             <input id="memberPseudo" maxlength="40" placeholder="Choisis ton pseudo">
             <p id="memberEmail" class="member-status"></p>
@@ -42,9 +44,19 @@
           <p id="memberStatus" class="member-status" role="status"></p>
         </div>
         <div class="member-sections">
+          <details id="dpShop">
+            <summary data-member-en="Shop · Frames and banners">Boutique · Cadres et bannières</summary>
+            <div class="member-section-content"><p data-member-en="Unlock once with your points. Switch styles for free.">Débloque un style avec tes points. Tu peux ensuite le remettre gratuitement.</p>
+            <div id="shopItems"></div><p id="shopMessage" role="status"></p></div>
+          </details>
+          <details id="dpFollowers"><summary id="followerCount">Mes abonnés</summary>
+            <div id="followerList" class="member-section-content"></div>
+          </details>
           <details>
             <summary data-member-en="Community">Communauté</summary>
             <div class="member-section-content member-notebooks">
+              <a href="communaute.html#photos" data-member-en="Photo wall · Pet of the week">Mur de photos · Animal de la semaine</a>
+              <a href="communaute.html#avent" data-member-en="Advent calendar">Calendrier de l’Avent</a>
               <a href="communaute.html#suivis" data-member-en="Members I follow">Membres suivis</a>
               <a href="communaute.html#races" data-member-en="Suggest a breed">Proposer une race</a>
               <a href="communaute.html#sondages" data-member-en="President’s polls">Sondages de la présidente</a>
@@ -97,8 +109,14 @@
             <summary data-member-en="Inbox">Boîte de réception</summary>
             <div class="member-section-content">
               <label class="auto-delete"><input id="memberAutoDelete" type="checkbox"><span data-member-en="Automatically delete notifications after reading">Supprimer automatiquement les notifications après lecture</span></label>
+              <p class="member-notification"><a href="https://discord.gg/wVpQHHZUE7" target="_blank" rel="noopener noreferrer" data-member-en="Share your pets on Discord!">Partage tes animaux dans le Discord !</a></p>
               <div id="memberNotifications"></div>
             </div>
+          </details>
+          <details id="ownerDashboard" hidden>
+            <summary data-member-en="President’s dashboard">Tableau de bord de la présidente</summary>
+            <div class="member-section-content"><div id="ownerStats"></div>
+            <a href="communaute.html#photos" data-member-en="Review photos">Valider les photos</a></div>
           </details>
           <details>
             <summary data-member-en="Account settings">Réglages du compte</summary>
@@ -174,6 +192,11 @@
       ? await db.from('notifications').select('id', {count: 'exact', head: true}).eq('destinataire_id', user.id).eq('lu', false)
       : {count: 0};
     button.dataset.notifications = String(count || 0);
+    const account=$('accountButton');
+    if(account){
+      if(count)account.dataset.unread=String(count);
+      else account.removeAttribute('data-unread');
+    }
     button.textContent = user ? t('Mon espace membre', 'My member area') : t('Se connecter', 'Sign in');
     if (count) {
       const badge = document.createElement('span');
@@ -197,6 +220,13 @@
     const date = new Intl.DateTimeFormat(t('fr-CA', 'en-CA'), {day: 'numeric', month: 'short', year: 'numeric'});
     const notifications = data || [];
     target.innerHTML = notifications.map(item => `<div class="member-notification ${item.lu ? '' : 'unread'}">${esc(item.texte)}<br><small>${date.format(new Date(item.cree_le))}</small></div>`).join('');
+    notifications.forEach((item,i)=>{
+      const a=document.createElement('a');
+      a.href=item.commentaire_id?'discussion.html?comment='+encodeURIComponent(item.commentaire_id)
+        :item.texte.includes('réponse de la présidente')?'messages.html':'membre.html?id='+encodeURIComponent(item.expediteur_id);
+      a.textContent=t('Voir','View');
+      target.children[i].append(' · ',a);
+    });
     if (!notifications.length) target.textContent = t('Aucune notification pour le moment.', 'No notifications yet.');
     const unread = notifications.filter(item => !item.lu).map(item => item.id);
     if (unread.length) {
@@ -305,6 +335,123 @@
     refreshButton();
   }
 
+  const catalogue={
+    cadre:[['','Sans cadre','No frame',0],['or','Or fin','Gold',5],['aurore','Aurore','Aurora',10],['rubis','Rubis','Ruby',15],['etoile','Constellation','Constellation',20]],
+    banniere:[['','Sans bannière','No banner',0],['cheval','Au galop','Gallop',0],['chat','Au jardin','Garden',5],['chien','La meute','Pack',5],['nuit','Nuit étoilée','Starry night',10],['floral','Roseraie','Rose garden',15]]
+  };
+  let outfit={},buying=false;
+  function renderShop(){
+    const box=$('shopItems');
+    box.replaceChildren();
+    $('memberAvatar').dataset.frame=outfit.cadre||'';
+    $('myBanner').dataset.banner=outfit.banniere||'';
+    $('myBanner').hidden=!outfit.banniere;
+    for(const [kind,items] of Object.entries(catalogue)){
+      const title=document.createElement('h3');
+      title.textContent=kind==='cadre'?t('Cadres','Frames'):t('Bannières','Banners');
+      const grid=document.createElement('div');grid.className='dp-catalog';
+      box.append(title,grid);
+      for(const [key,fr,en,price] of items){
+        const selected=(outfit[kind]||'')===key;
+        const now=new Date();
+        const gift=key==='nuit' && now.getMonth()===11 && now.getDate()>=24;
+        const cost=gift?0:price && !isOwner(currentUser) && !currentUser.user_metadata?.club_items?.includes(key)?price:0;
+        const item=document.createElement('button');item.type='button';
+        const sample=document.createElement(kind==='cadre'?'img':'span');
+        if(kind==='cadre'){sample.src=chosenAvatar;sample.alt='';sample.dataset.frame=key;}
+        else sample.dataset.banner=key;
+        const caption=document.createElement('span');
+        caption.textContent=t(fr,en)+' · '+(selected?t('Actif','Active'):cost?cost+' pts':t('Choisir','Select'));
+        item.append(sample,caption);
+        item.disabled=selected||buying;
+        item.setAttribute('aria-pressed',String(selected));
+        item.onclick=()=>chooseStyle(kind,key,t(fr,en),cost,gift);
+        grid.append(item);
+      }
+    }
+  }
+  async function chooseStyle(kind,key,label,cost,gift){
+    const uid=currentUser.id;
+    if(buying || (cost && !confirm(t('Débloquer « '+label+' » pour '+cost+' points ?','Unlock '+label+' for '+cost+' points?'))))return;
+    buying=true;
+    const message=$('shopMessage');
+    message.textContent=t('Enregistrement…','Saving…');
+    let paid=false;
+    try{
+      await withPointsLock(uid,async()=>{
+        const {data:{user}}=await db.auth.getUser();
+        if(user?.id!==uid || currentUser?.id!==uid)return;
+        const owned=Array.isArray(user.user_metadata?.club_items)?user.user_metadata.club_items:[];
+        if((cost || gift) && !owned.includes(key)){
+          if(getPoints(user)<cost){
+            message.textContent=t('Il te manque ','You need ')+(cost-getPoints(user))+t(' points.',' more points.');
+            return;
+          }
+          const {data,error}=await db.auth.updateUser({data:{points:getPoints(user)-cost,club_items:[...owned,key]}});
+          if(error||!data.user)throw error;
+          paid=true;
+          if(currentUser?.id!==uid)return;
+          currentUser=data.user;
+          renderAvatars();
+        }
+        const {data,error}=await db.from('dp_styles').upsert({id:uid,[kind]:key},{onConflict:'id'}).select('cadre,banniere').single();
+        if(error||!data)throw error;
+        if(currentUser?.id!==uid)return;
+        outfit=data;
+        message.textContent=t('Style appliqué à ton profil.','Style applied to your profile.');
+      });
+    }catch{
+      message.textContent=paid?t('Style débloqué. Réessaie de l’appliquer gratuitement.','Unlocked. Apply again for free.'):t('Impossible d’appliquer ce style.','Could not apply style.');
+    }finally{
+      buying=false;
+      if(currentUser?.id===uid)renderShop();
+    }
+  }
+  async function loadClub(uid){
+    $('ownerCrown').hidden=$('ownerDashboard').hidden=!isOwner(currentUser);
+    $('ownerStats').replaceChildren();
+    $('followerList').replaceChildren();
+    $('shopMessage').textContent='';
+    $('followerCount').textContent=t('Mes abonnés','Followers');
+    outfit={};renderShop();
+    if(!db.rpc)return;
+    const style=db.from('dp_styles').select('cadre,banniere').eq('id',uid).maybeSingle();
+    const followers=db.from('membres_suivis').select('membre_id',{count:'exact'}).eq('suivi_id',uid).order('cree_le',{ascending:false});
+    const [look,rows,stats]=await Promise.all([style,followers,isOwner(currentUser)?db.rpc('dp_stats'):null]);
+    if(!modal.open||currentUser?.id!==uid)return;
+    if(look.data){outfit=look.data;renderShop();}
+    if(isOwner(currentUser)){
+      const s=stats?.data;
+      $('ownerStats').textContent=s?'':'Statistiques indisponibles.';
+      if(s){
+        for(const [label,count] of [['Membres confirmés',s.membres],['Visites',s.visites],['Votes',s.sondages+s.photos]]){
+          const cell=document.createElement('div');
+          const num=document.createElement('strong');num.textContent=count;
+          cell.append(num,label);$('ownerStats').append(cell);
+        }
+        const note=document.createElement('p');
+        note.textContent=s.sondages+' votes aux sondages · '+s.photos+' votes photo. Visites par onglet depuis le lancement du compteur.';
+        $('ownerStats').append(note);
+      }
+    }
+    const list=$('followerList');
+    if(rows.error){list.textContent=t('Liste indisponible.','List unavailable.');return;}
+    const ids=rows.data.map(r=>r.membre_id);
+    $('followerCount').textContent=t('Mes abonnés','Followers')+' · '+(rows.count??ids.length);
+    if(!ids.length)list.textContent=t('Pas encore d’abonné.','No followers yet.');
+    for(let i=0;i<ids.length;i+=60){
+      const batch=ids.slice(i,i+60);
+      const {data}=await db.from('profils_publics').select('id,pseudo').in('id',batch);
+      if(currentUser?.id!==uid||!modal.open)return;
+      for(const id of batch){
+        const p=data?.find(row=>row.id===id);
+        const link=document.createElement(p?'a':'span');
+        link.textContent=p?(p.id===OWNER?'👑 ':'')+p.pseudo:t('Membre sans profil public','Member without public profile');
+        if(p)link.href='membre.html?id='+encodeURIComponent(id);
+        list.append(link);
+      }
+    }
+  }
   function renderIdentity() {
     $('memberEmail').textContent = currentUser.email || '';
     const date = new Date(currentUser.created_at).toLocaleDateString(t('fr-CA', 'en-CA'), {year: 'numeric', month: 'long', day: 'numeric'});
@@ -330,6 +477,7 @@
     $('memberStatus').textContent = '';
     for (const section of modal.querySelectorAll('details')) section.open = false;
     modal.showModal();
+    loadClub(user.id).catch(()=>{$("shopMessage").textContent=t("Service indisponible.","Service unavailable.");});
     translate();
     if (focusInbox) {
       inbox.open = true;
@@ -466,6 +614,7 @@
     visibleSince = document.hidden ? null : Date.now();
   });
   setInterval(updatePoints, interval);
+  setInterval(()=>{if(sessionUserId&&!document.hidden&&!modal.open)refreshButton();},60000);
   db.auth.onAuthStateChange((event, session) => {
     const id = session?.user?.id || null;
     if (sessionUserId !== id) {

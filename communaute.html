@@ -3,16 +3,19 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Communauté · DicoPets</title>
-  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=names2">
+  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=club1">
   <script async id="community-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="member-follow.js?v=1"></script>
-  <script defer src="member-search.js?v=names2"></script><script defer src="communaute.js?v=names2"></script>
-<link rel="stylesheet" href="pet-themes.css?v=festive4"><script defer src="pet-themes.js?v=festive3"></script></head>
+  <script defer src="club.js?v=1"></script>
+  <script defer src="member-search.js?v=names2"></script><script defer src="communaute.js?v=club1"></script>
+<link rel="stylesheet" href="pet-themes.css?v=club1"><script defer src="pet-themes.js?v=club1"></script></head>
 <body><main>
   <nav><a href="index.html">← DicoPets</a><a href="messages.html" data-en="Write to the president">Écrire à la présidente</a></nav>
   <h1 data-en="Community">Communauté</h1>
   <div class="community-tabs" role="navigation" aria-label="Rubriques de la communauté">
+    <a href="#photos" data-en="Photo wall">Mur de photos</a>
     <a href="#sondages" data-en="Polls">Sondages</a><a href="#races" data-en="Suggest a breed">Proposer une race</a><a href="#suivis" data-en="Members I follow">Membres suivis</a>
+    <a href="#avent" data-en="Advent calendar">Calendrier de l’Avent</a>
   </div>
   <details id="community-signin" class="assistant-card" hidden>
     <summary data-en="Sign in here">Me connecter ici</summary>
@@ -27,6 +30,30 @@
   </details>
   <p id="community-status" role="status"></p>
   <button id="community-retry" type="button" hidden data-en="Try again">Réessayer</button>
+  <section id="panel-photos" class="assistant-card" hidden>
+    <h2 data-en="Pet of the week">Animal de la semaine</h2>
+    <p data-en="One photo and one vote for another member’s pet per week. A new round starts Monday at midnight (Québec time).">Une photo et un vote pour l’animal d’un autre membre par semaine. Nouvelle semaine le lundi à minuit, heure du Québec.</p>
+    <button type="button" id="photo-archive" data-en="Past photos">Anciennes photos</button>
+    <div id="winners"></div>
+    <details id="photo-entry" hidden><summary data-en="Share a photo">Partager une photo</summary>
+      <form id="photo-form">
+        <label for="animal-name" data-en="Pet name">Nom de l’animal</label><input id="animal-name" required maxlength="50">
+        <label for="photo-caption" data-en="Caption (optional)">Légende (facultative)</label><textarea id="photo-caption" maxlength="180" rows="2"></textarea>
+        <label for="pet-image" data-en="Photo">Photo</label><input id="pet-image" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <label><input type="checkbox" required> <span data-en="This is my animal photo, without people or personal details. I agree to public display after review.">Cette photo d’animal est à moi, sans personne ni renseignement privé. J’accepte sa publication après validation.</span></label>
+        <button data-en="Submit for review">Envoyer pour validation</button>
+      </form>
+    </details>
+    <p id="wall-status" role="status"></p>
+    <div id="wall"></div>
+    <button id="more-photos" hidden data-en="More photos">Voir plus de photos</button>
+    <p><a href="https://discord.gg/wVpQHHZUE7" target="_blank" rel="noopener noreferrer" data-en="Share your pets on Discord!">Partage tes animaux dans le Discord !</a></p>
+  </section>
+  <section id="panel-avent" class="assistant-card" hidden>
+    <h2 data-en="DicoPets Advent calendar">Calendrier de l’Avent DicoPets</h2>
+    <p data-en="A new surprise every day from December 1 to 24. Come back for any doors you missed this December.">Une surprise par jour du 1ᵉʳ au 24 décembre. Tu peux aussi ouvrir les cases des jours passés pendant le mois de décembre.</p>
+    <p id="gift" role="status"></p><div id="advent"></div>
+  </section>
   <section id="panel-sondages" class="assistant-card">
     <h2 data-en="President’s polls">Sondages de la présidente</h2>
     <p data-en="Vote for the ideas you prefer. Your vote is private; the totals are public.">Vote pour tes idées préférées. Ton vote est privé, les résultats sont publics.</p>

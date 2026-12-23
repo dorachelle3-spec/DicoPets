@@ -3,8 +3,27 @@
   const key='dicopetsPalette';
   const themes={beige:['Beige et doré','Beige and gold'],rose:['Rose poudré','Powder pink'],lavande:['Lavande','Lavender'],bleu:['Bleu pastel','Pastel blue'],noel:['Noël','Christmas'],halloween:['Halloween','Halloween'],valentin:['Saint-Valentin','Valentine’s Day']};
   const root=document.documentElement;
+  Object.assign(themes,{
+    soleil:['Coucher de soleil','Sunset'],ocean:['Océan','Ocean'],foret:['Forêt enchantée','Enchanted forest'],
+    galaxie:['Galaxie','Galaxy'],printemps:['Printemps','Spring'],automne:['Automne','Autumn']
+  });
   const colors={beige:'#9b651f',rose:'#944560',lavande:'#6c459d',bleu:'#35678d',noel:'#286047',halloween:'#9b491c',valentin:'#ab3157'};
   const valid=value=>Object.prototype.hasOwnProperty.call(themes,value);
+  Object.assign(colors,{soleil:'#a53f38',ocean:'#046578',foret:'#30614c',galaxie:'#52338a',printemps:'#8d3859',automne:'#943d15'});
+  function season(value){
+    document.querySelector('.dp-weather')?.remove();
+    const symbol={noel:'❄',valentin:'♥',automne:'🍂',halloween:'🍁'}[value];
+    if(!symbol || !document.body)return;
+    const layer=document.createElement('div');
+    layer.className='dp-weather';layer.setAttribute('aria-hidden','true');
+    for(let i=0;i<14;i++){
+      const flake=document.createElement('i');
+      flake.textContent=symbol;
+      flake.style.cssText='left:'+(2+i*7)+'%;animation-duration:'+(10+i%6)+'s;animation-delay:-'+(i*3.71)+'s;font-size:'+(11+i%4*3)+'px';
+      layer.append(flake);
+    }
+    document.body.append(layer);
+  }
   function read(){
     for(const storage of ['localStorage','sessionStorage']){
       try{const saved=window[storage].getItem(key);if(valid(saved))return saved;}catch{}
@@ -19,6 +38,7 @@
   }
   function apply(value){
     if(!valid(value))return;
+    if(root.dataset.dpPalette!==value)season(value);
     root.dataset.dpPalette=value;
     const picker=document.getElementById('dp-theme-choice');
     if(picker && picker.value!==value)picker.value=value;
@@ -46,6 +66,7 @@
     select.addEventListener('input',choose);
     select.addEventListener('change',choose);
     wrap.append(decor,label,select,warning);
+    if(!document.querySelector('.dp-weather'))season(root.dataset.dpPalette);
     const header=document.querySelector('body>header,body>.top,body>.topbar');
     const main=document.querySelector('main');
     if(header)header.after(wrap);else if(main)main.prepend(wrap);else document.body.prepend(wrap);
@@ -70,4 +91,16 @@
     apply(root.dataset.dpPalette);
   }
   if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount,{once:true});
+  // One anonymous visit per tab. No identifier or page history is sent.
+  if(!navigator.webdriver && location.hostname==='dorachelle3-spec.github.io' && location.pathname.startsWith('/DicoPets/')){
+    try{
+      if(!sessionStorage.getItem('dpVisit')){
+        sessionStorage.setItem('dpVisit','1');
+        fetch('https://mmxdlnfntpufwwkdvgzc.supabase.co/rest/v1/rpc/dp_visite',{
+          method:'POST',referrerPolicy:'no-referrer',keepalive:true,body:'{}',
+          headers:{apikey:'sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP','Content-Type':'application/json'}
+        }).then(r=>{if(!r.ok)sessionStorage.removeItem('dpVisit')}).catch(()=>sessionStorage.removeItem('dpVisit'));
+      }
+    }catch{}
+  }
 })();

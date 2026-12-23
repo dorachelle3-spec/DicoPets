@@ -8,7 +8,7 @@
   let user, limit = 20, loadId = 0;
   const status = message => { $('status').textContent = message; };
   const node = (tag,text,cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; };
-  const profileName = (profile,id) => id === president ? 'DicoPets · Présidente' : (profile?.pseudo || 'Membre DicoPets');
+  const profileName = (profile,id) => id === president ? '👑 DicoPets · Présidente' : (profile?.pseudo || 'Membre DicoPets');
   function avatar(img, profile) {
     const src = String(profile?.avatar_url || '');
     const valid = /^assets\/avatar-(?:0|5|10|15)\.png$/.test(src) || src.startsWith(root + '/storage/v1/object/public/avatars/');
