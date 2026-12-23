@@ -2,6 +2,10 @@ summary { cursor: pointer; font-weight: 700; }
 .community-list { display: grid; gap: 14px; margin-top: 18px; }
 .community-list .assistant-card { margin: 0; }
 .community-head { display: flex; align-items: center; gap: 12px; }
+.follow-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.follow-row .community-head {min-width:0;overflow-wrap:anywhere}
+.follow-row img {flex-shrink:0}
+.follow-row button {margin:0}
 .community-head img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; background: #efdfc7; }
 .community-head p { margin: 0; }
 .community-head small { display: block; color: #694d37; }

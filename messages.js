@@ -25,12 +25,12 @@
   function replyForm(question, reply, profiles) {
     const details = node('details'), summary = node('summary',reply ? 'Modifier ma réponse' : 'Répondre');
     const form = node('form'), text = node('textarea'), input = node('input'), options = node('select');
-    const replyLabel = node('label','Ta réponse'), searchLabel = node('label','@ Mentionner un membre (facultatif)');
+    const replyLabel = node('label','Ta réponse'), searchLabel = node('label','Mentionner un membre (facultatif)');
     const mentioned = profiles.get(reply?.mention_id);
     let searchTurn = 0, timer;
     text.required = true; text.maxLength = 1500; text.rows = 4; text.value = reply?.texte || '';
     replyLabel.append(text);
-    input.type = 'search'; input.maxLength = 40; input.placeholder = 'Tape un pseudo';
+    input.type = 'search'; input.maxLength = 50; input.placeholder = 'Pseudo avec ou sans @';
     searchLabel.append(input);
     options.setAttribute('aria-label','Membre à mentionner'); options.append(new Option('Personne', ''));
     const ownAuthor = profiles.get(question.auteur_id);

@@ -89,13 +89,13 @@
     (()=>{const select=document.getElementById('language');const saved=localStorage.getItem('dicopetsLanguage')||'fr';select.value=saved;function apply(){const en=select.value==='en';document.documentElement.lang=en?'en':'fr';document.querySelectorAll('[data-fr][data-en]').forEach(el=>el.textContent=el.dataset[en?'en':'fr']);localStorage.setItem('dicopetsLanguage',en?'en':'fr');window.dispatchEvent(new Event('dicopets-language-change'))}select.addEventListener('change',apply);apply()})();
   </script>
   <script src="dicopets-news.js?v=panels2"></script>
-  <script src="dicopets-comments.js?v=festive3"></script>
-  <script src="member-search.js?v=names1"></script><script src="mention-suggestions.js?v=names1"></script>
+  <script src="dicopets-comments.js?v=names2"></script>
+  <script src="member-search.js?v=names2"></script><script src="mention-suggestions.js?v=names2"></script>
   <button id="topVisitorAccess" type="button" hidden aria-hidden="true"></button>
   <script src="favorites.js?v=20261211-member"></script>
   <script src="member-profile.js?v=festive3"></script>
   <script src="breed-directory.js?v=20261213"></script>
-  <script src="dicopets-search.js?v=names1"></script>
+  <script src="dicopets-search.js?v=names2"></script>
   <script>document.getElementById('openMemberFromAccount')?.addEventListener('click',event=>{event.preventDefault();document.getElementById('accountModal')?.classList.remove('open');document.getElementById('topVisitorAccess')?.click()});</script>
   <script>if(new URLSearchParams(location.search).get('createAccount')==='1')document.getElementById('accountButton')?.click();</script>
   <script src="pwa.js?v=20260811"></script>

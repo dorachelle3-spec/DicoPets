@@ -47,25 +47,43 @@
     results.sort((a,b)=>a.score-b.score || a.profile.pseudo.localeCompare(b.profile.pseudo,'fr'));
     return results.slice(0,matches.length?limit:Math.min(limit,5));
   }
-  async function search(db,term,limit=8,fields='',excludeId=null){
-    const q=normalize(term);
-    if(!q)return {data:[]};
+  async function search(db,term,limit=8,fields='',excludeId=null,participants=[]){
+    // A comment can end in a multi-word name. Try suffixes locally, never send
+    // the comment or individual words to the server.
+    const terms=(Array.isArray(term)?term:[term]).filter(t=>normalize(t));
+    if(!terms.length)return {data:[]};
     try{
       if(!directory || Date.now()>=expires){
         expires=Date.now()+30000;
         directory=names(db).catch(error=>{directory=null;throw error;});
       }
-      const rows=await directory;
-      const hits=rank(excludeId?rows.filter(p=>p.id!==excludeId):rows,q,limit);
-      let data=hits.map(hit=>hit.profile);
-      const suggested=data.length>0 && !normalize(data[0].pseudo).startsWith(q);
-      if(fields && data.length){
-        const result=await db.from('profils_publics').select('id,pseudo,'+fields).in('id',data.map(p=>p.id));
-        if(result.error)throw result.error;
-        const byId=new Map(result.data.map(p=>[p.id,p]));
-        data=data.map(p=>byId.get(p.id)).filter(Boolean);
+      let rows=await directory;
+      if(excludeId)rows=rows.filter(p=>p.id!==excludeId);
+      if(participants.length){
+        const seen=new Set(rows.map(p=>normalize(p.pseudo)));
+        rows=rows.concat(participants.filter(p=>!seen.has(normalize(p.pseudo))));
       }
-      return {data,suggested};
+      let data=[],matched,suggested=false;
+      for(const candidate of terms){
+        const hits=rank(rows,candidate,limit);
+        if(!hits.length)continue;
+        const near=!normalize(hits[0].profile.pseudo).startsWith(normalize(candidate));
+        if(near && data.length)continue;
+        data=hits.map(hit=>hit.profile);
+        matched=candidate;
+        suggested=near;
+        if(!near)break;
+      }
+      if(fields && data.length){
+        const ids=data.map(p=>p.id).filter(Boolean);
+        if(ids.length){
+          const result=await db.from('profils_publics').select('id,pseudo,'+fields).in('id',ids);
+          if(result.error)throw result.error;
+          const byId=new Map(result.data.map(p=>[p.id,p]));
+          data=data.map(p=>p.id?byId.get(p.id):p).filter(Boolean);
+        }
+      }
+      return {data,suggested,matched};
     }catch(error){return {data:[],error};}
   }
   const hint=en=>en?'Did you mean…':'Vous cherchez peut-être…';

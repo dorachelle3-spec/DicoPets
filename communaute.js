@@ -70,13 +70,68 @@
       if(row.auteur_id===user.id||isOwner())card.append(action(t('Supprimer','Delete'),async()=>{if(!confirm(t('Supprimer cette proposition ?','Delete this suggestion?')))return;check(await db.from('suggestions_races').delete().eq('id',row.id).select('id').single());await breeds();}));host.append(card);
     }
   }
+  const followed=new Set(),pending=new Set(),feedback=$('follow-status');
+  let followTurn=0;
+  function updateButtons(){
+    document.querySelectorAll('[data-follow]').forEach(button=>{
+      const id=button.dataset.follow;
+      button.disabled=pending.has(id);
+      button.textContent=!signedIn()?t('Se connecter pour suivre','Sign in to follow')
+        :followed.has(id)?t('Ne plus suivre','Unfollow'):t('Suivre','Follow');
+    });
+  }
+  function followRow(profile){
+    const row=el('div',null,'community-item follow-row');
+    row.append(profileRow(profile));
+    if(profile.id===user?.id){
+      row.append(el('small',t('Ton profil','Your profile')));
+      return row;
+    }
+    const button=el('button');
+    button.type='button';
+    button.dataset.follow=profile.id;
+    button.onclick=async()=>{
+      if(!signedIn()){
+        signin.open=true;
+        $('signin-email').focus();
+        return;
+      }
+      const turn=revision, wanted=!followed.has(profile.id);
+      pending.add(profile.id);updateButtons();
+      feedback.textContent='';
+      try{
+        await memberFollow.set(db,user,profile.id,wanted);
+        if(turn!==revision)return;
+        if(wanted)followed.add(profile.id);else followed.delete(profile.id);
+        feedback.textContent=wanted?t('Tu suis maintenant ','Now following ')+profile.pseudo+'.'
+          :t('Tu ne suis plus ','No longer following ')+profile.pseudo+'.';
+        await follows().catch(unavailable);
+      }catch{
+        if(turn===revision)feedback.textContent=t('Impossible de modifier le suivi. Réessaie.','Could not update your list. Try again.');
+      }finally{pending.delete(profile.id);updateButtons();}
+    };
+    row.append(button);
+    return row;
+  }
   async function follows(){
-    const turn=revision,host=$('follow-list');clear(host);if(!signedIn()){host.textContent=signInText;return;}
-    const rows=check(await db.from('membres_suivis').select('suivi_id').eq('membre_id',user.id).order('cree_le',{ascending:false}).limit(200))||[];
-    const profiles=rows.length?check(await db.from('profils_publics').select('id,pseudo,avatar_url').in('id',rows.map(r=>r.suivi_id)))||[]:[];
-    if(turn!==revision)return;
-    if(!profiles.length)host.textContent=t('Tu ne suis encore aucun membre.','You’re not following anyone yet.');
-    for(const p of profiles){const card=el('div',null,'community-item');card.append(profileRow(p),action(t('Ne plus suivre','Unfollow'),async()=>{check(await db.from('membres_suivis').delete().eq('membre_id',user.id).eq('suivi_id',p.id).select('suivi_id').single());await follows();clear($('member-results'));}));host.append(card);}
+    const turn=++followTurn,host=$('follow-list');
+    if(!signedIn()){host.textContent=signInText;return;}
+    const rows=check(await db.from('membres_suivis').select('suivi_id').eq('membre_id',user.id).order('cree_le',{ascending:false}))||[];
+    if(turn!==followTurn)return;
+    const ids=rows.map(r=>r.suivi_id);
+    const profiles=new Map();
+    for(let i=0;i<ids.length;i+=60){
+      const batch=check(await db.from('profils_publics').select('id,pseudo,avatar_url').in('id',ids.slice(i,i+60)));
+      if(turn!==followTurn)return;
+      for(const p of batch)profiles.set(p.id,p);
+    }
+    clear(host);followed.clear();
+    for(const id of ids){
+      followed.add(id);
+      if(profiles.has(id))host.append(followRow(profiles.get(id)));
+    }
+    if(!host.childElementCount)host.textContent=t('Tu ne suis encore aucun membre.','You’re not following anyone yet.');
+    updateButtons();
   }
   const searchInput=$('member-search'), searchResults=$('member-results');
   searchResults.setAttribute('aria-live','polite');
@@ -89,7 +144,8 @@
     if(error){searchResults.textContent=fail;return;}
     if(!data.length)searchResults.textContent=t('Aucun membre trouvé.','No members found.');
     if(suggested)searchResults.append(el('strong',memberSearch.hint(en)));
-    for(const profile of data)searchResults.append(profileRow(profile));
+    for(const profile of data)searchResults.append(followRow(profile));
+    updateButtons();
   }
   searchInput.oninput=()=>{
     clearTimeout(searchTimer);
@@ -157,6 +213,9 @@
     clearTimeout(sdkTimer);
     const turn=++revision;
     user=account;
+    followed.clear();
+    feedback.textContent='';
+    searchRequest++;
     $('community-signin').hidden=signedIn();
     $('poll-editor').hidden=!isOwner();
     if(signedIn()){
@@ -197,7 +256,10 @@
       db=window.supabase.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
       const recheck=()=>syncAccount().catch(unavailable);
       db.auth.onAuthStateChange(()=>{setTimeout(recheck,0);});
-      window.addEventListener('pageshow',recheck);
+      window.addEventListener('pageshow',event=>{
+        if(event.persisted) syncAccount(true).catch(unavailable);
+        else recheck();
+      });
       window.addEventListener('focus',recheck);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck();});
       recheck();

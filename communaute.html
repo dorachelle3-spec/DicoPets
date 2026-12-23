@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Communauté · DicoPets</title>
-  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=account4">
+  <link rel="stylesheet" href="assistant.css?v=20261213-cost"><link rel="stylesheet" href="community-pages.css?v=names2">
   <script async id="community-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="member-search.js?v=names1"></script><script defer src="communaute.js?v=names1"></script>
+  <script defer src="member-follow.js?v=1"></script>
+  <script defer src="member-search.js?v=names2"></script><script defer src="communaute.js?v=names2"></script>
 <link rel="stylesheet" href="pet-themes.css?v=festive4"><script defer src="pet-themes.js?v=festive3"></script></head>
 <body><main>
   <nav><a href="index.html">← DicoPets</a><a href="messages.html" data-en="Write to the president">Écrire à la présidente</a></nav>
@@ -46,7 +47,10 @@
     <h3 id="breed-heading" hidden data-en="My suggestions">Mes propositions</h3><div id="breed-list" class="community-list"></div>
   </section>
   <section id="panel-suivis" class="assistant-card"><h2 data-en="Members I follow">Membres suivis</h2><p data-en="Find the profiles you follow here. This list is private.">Retrouve les profils que tu suis. Ta liste est privée.</p>
-    <form id="member-search-form" hidden><label for="member-search" data-en="Find a member by username">Trouver un membre par son pseudo</label><input type="search" id="member-search" maxlength="40" required><button type="submit" data-en="Search">Rechercher</button></form>
-    <div id="member-results" class="community-list"></div><div id="follow-list" class="community-list"></div>
+    <form id="member-search-form" hidden><label for="member-search" data-en="Find a member by username">Trouver un membre par son pseudo</label><input type="search" id="member-search" maxlength="50" required><button type="submit" data-en="Search">Rechercher</button></form>
+    <div id="member-results" class="community-list"></div>
+    <p id="follow-status" role="status"></p>
+    <h3 data-en="My list">Ma liste</h3>
+    <div id="follow-list" class="community-list"></div>
   </section>
 </main></body></html>
