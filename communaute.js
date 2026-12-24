@@ -20,6 +20,7 @@
       if(link===current) link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
     }
+    if(current.hash==='#photos')window.dispatchEvent(new Event('dicopets:show-photos'));
   }
   window.addEventListener('hashchange',showPanel);
   showPanel();

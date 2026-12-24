@@ -184,13 +184,17 @@
       pointsBusy = false;
     }
   }
+  let buttonRevision=0;
   async function refreshButton() {
+    const revision=++buttonRevision;
     const {data: {user}} = await db.auth.getUser();
+    if(revision!==buttonRevision)return;
     button.removeAttribute('data-fr');button.removeAttribute('data-en');
     button.textContent = user ? t('Mon espace membre', 'My member area') : t('Se connecter', 'Sign in');
     const {count} = user
       ? await db.from('notifications').select('id', {count: 'exact', head: true}).eq('destinataire_id', user.id).eq('lu', false)
       : {count: 0};
+    if(revision!==buttonRevision)return;
     button.dataset.notifications = String(count || 0);
     const account=$('accountButton');
     if(account){
@@ -622,9 +626,12 @@
       visibleSince = document.hidden ? null : Date.now();
       setTimeout(refreshButton, 0);
     }
-    if (event === 'SIGNED_OUT' && modal.open) {
+    if (currentUser && currentUser.id !== id) {
       currentUser = null;
-      modal.close();
+      if(modal.open)modal.close();
+      $('memberNotifications').replaceChildren();
+      $('ownerStats').replaceChildren();
+      $('followerList').replaceChildren();
     }
   });
   window.addEventListener('dc-points-changed', async () => {

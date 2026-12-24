@@ -126,7 +126,8 @@
     $('photo-entry').hidden=more.hidden=true;
     load();
   };
-  window.addEventListener('hashchange',()=>{if(location.hash==='#photos')queueMicrotask(load);});
+  // The tab controller emits this after making the wall visible.
+  window.addEventListener('dicopets:show-photos',load);
   const gifts=[
     ['Trouve un nom de renne pour ton animal.','Invent a reindeer name for your pet.'],
     ['🎁 Fond d’écran : le cheval en liberté','🎁 Wallpaper: running horse','assets/hero-dicocheval.png'],
