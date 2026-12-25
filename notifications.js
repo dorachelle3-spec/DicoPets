@@ -1,10 +1,12 @@
 (()=>{'use strict';
-  const KEY='dicopets-calendar-reminders-v3',OLD_KEY='dicopets-calendar-reminders-v2',timers=new Map(),MAX_DELAY=2147483000;
+  const KEY='dicopets-calendar-reminders-v3',timers=new Map(),MAX_DELAY=2147483000;
   const VAPID_PUBLIC_KEY='BOXTs73F-Ln7fvR-tTGEn-s_bxbQDXfKjsyDiJtzUG7eJ9qwO-_3Aqfr3NyOBrjjQ6maqVSxqNBC2XtFbjHnQ8U';
   const SUPABASE_URL='https://mmxdlnfntpufwwkdvgzc.supabase.co',SUPABASE_KEY='sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP';
   let remoteDb=null;
-  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY)||'[]')}catch{return[]}};
-  const write=list=>localStorage.setItem(KEY,JSON.stringify(list.slice(-150)));
+  let activeId=null;
+  const cacheKey=()=>KEY+':'+activeId;
+  const read=()=>{try{const saved=activeId&&JSON.parse(localStorage.getItem(cacheKey())||'[]');return Array.isArray(saved)?saved:[]}catch{return[]}};
+  const write=list=>{try{if(activeId)localStorage.setItem(cacheKey(),JSON.stringify(list.slice(-150)))}catch{}};
   const text=(fr,en)=>document.documentElement.lang.toLowerCase().startsWith('en')?en:fr;
   const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const isSafari=()=>/^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(navigator.userAgent);
@@ -25,10 +27,11 @@
     const {error}=await client.from('push_subscriptions').upsert({user_id:user.id,endpoint:json.endpoint,p256dh:keys.p256dh,auth:keys.auth,expiration_time:json.expirationTime||null,user_agent:navigator.userAgent,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
     return{saved:!error,reason:error?.message||''};
   }
-  async function saveRemoteReminder(item){
+  async function saveRemoteReminder(item,owner){
     const client=db();if(!client)return{saved:false,reason:'client'};
     try{
       const {data:{user}}=await client.auth.getUser();if(!user)return{saved:false,reason:'login'};
+      if(user.id!==owner)return {saved:false,reason:'login'};
       const {error}=await client.from('notification_queue').upsert({user_id:user.id,reminder_id:item.id,notify_at:new Date(Number(item.when)).toISOString(),title:item.title||'Rappel DicoPets',body:item.body||'Un événement approche.',url:item.url||'/DicoPets/index.html',status:'pending',sent_at:null,last_error:null},{onConflict:'user_id,reminder_id'});
       return{saved:!error,reason:error?.message||''};
     }catch(error){return{saved:false,reason:error?.message||'network'}}
@@ -70,7 +73,8 @@
   }
   async function show(item){
     if(!('Notification' in window)||Notification.permission!=='granted')return false;
-    const registration=await getRegistration();
+    const owner=activeId,registration=await getRegistration();
+    if(owner!==activeId)return false;
     const options={body:item.body||'Un événement DicoPets approche.',icon:'/DicoPets/icon-dicopets-v2.png',badge:'/DicoPets/icon-dicopets-v2.png',tag:'dicopets-'+item.id,renotify:false,data:{url:item.url||location.href}};
     try{if(registration){await registration.showNotification(item.title||'Rappel DicoPets',options);return true}new Notification(item.title||'Rappel DicoPets',options);return true}catch{return false}
   }
@@ -90,7 +94,9 @@
   async function schedule(item,{remote=true}={}){
     if(!item?.id||!item?.when||Number(item.when)<=Date.now()+500)return{saved:false,reason:'past'};
     const list=read().filter(x=>x.id!==item.id);list.push({...item,sent:false});write(list);arm(item);
-    return remote?saveRemoteReminder(item):{saved:true,reason:'local'};
+    if(!remote)return {saved:true,reason:'local'};
+    const result=await saveRemoteReminder(item,activeId);
+    return {...result,local:true};
   }
   function remove(id){write(read().filter(x=>x.id!==id));clearTimeout(timers.get(id));timers.delete(id);removeRemoteReminder(id)}
   async function enable(){
@@ -105,14 +111,35 @@
     if(!displayed)return{ok:false,code:'display',message:'L’autorisation est donnée, mais la notification de test n’a pas pu être affichée.'};
     if(push.saved)return{ok:true,code:'push-enabled',message:'Notifications activées, y compris lorsque DicoPets est fermé.'};
     if(push.reason==='login')return{ok:true,code:'local-only',message:'Notification de test réussie. Connecte-toi à ton compte pour recevoir les rappels lorsque DicoPets est fermé.'};
-    return{ok:true,code:'local-only',message:'Notification de test réussie. Le service Supabase doit encore être activé pour les rappels lorsque DicoPets est fermé.'};
+    return{ok:true,code:'local-only',message:text('Test réussi. Garde le calendrier ouvert : les rappels en arrière-plan sont indisponibles.','Test successful. Keep the calendar open: background reminders are unavailable.')};
   }
   const style=document.createElement('style');style.textContent='.notification-help{position:fixed;z-index:10000;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:min(520px,calc(100% - 28px));transform:translateX(-50%);padding:20px 44px 20px 20px;border:1px solid #d5c08f;border-radius:16px;background:#fffdf8;color:#173b30;box-shadow:0 18px 55px #102a2255;font:15px/1.5 Arial,sans-serif}.notification-help strong{display:block;font:700 21px Georgia,serif}.notification-help button{position:absolute;right:10px;top:9px;border:0;background:transparent;color:#173b30;font-size:25px}.notification-help ol{margin-bottom:0;padding-left:20px}.notification-ios-notice{margin:10px 0 14px;padding:11px 13px;border:1px solid #d5c08f;border-radius:11px;background:#fff7dc;color:#173b30;font:14px/1.45 Arial,sans-serif}.notification-ios-notice strong{display:block;margin-bottom:2px}.notification-enable-button{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:4px 0 10px;font-size:15px!important;cursor:pointer}html[data-theme="dark"] .notification-help,html[data-theme="dark"] .notification-ios-notice{background:#17251f;color:#edf4ef;border-color:#6f603e}';document.head.appendChild(style);
   function initialise(){ensureReminderButton();bindReminderButton();addIOSInstallNotice()}
-  rearm();addEventListener('focus',rearm);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&rearm());
+  function switchAccount(session){
+    const id=session?.user?.id||null;
+    if(id===activeId)return;
+    for(const timer of timers.values())clearTimeout(timer);
+    timers.clear();activeId=id;rearm();
+  }
+  db()?.auth.onAuthStateChange((_,session)=>switchAccount(session));
+  addEventListener('focus',rearm);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&rearm());
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',initialise,{once:true}):initialise();
   /* Certains calendriers finissent de se construire après ce script : le bouton
      est alors ajouté dès que leur zone apparaît, sans demander un rechargement. */
   new MutationObserver(initialise).observe(document.documentElement,{childList:true,subtree:true});
-  window.DicoPetsNotifications={enable,schedule,remove,capability,showTest:()=>show({id:'manual-'+Date.now(),title:'Test DicoPets',body:'Les notifications fonctionnent.',url:location.href})};
+  function report(results){
+    const last=results?.at(-1);
+    if(last?.local&&!last.saved)
+      return !('Notification' in window)||Notification.permission!=='granted'
+        ?text('Événement enregistré. Active les rappels et garde le calendrier ouvert sur cet appareil.','Event saved. Enable reminders and keep the calendar open on this device.')
+        :text('Événement enregistré. Garde le calendrier ouvert : seul le rappel local est disponible.','Event saved. Keep the calendar open: only local reminders are available.');
+    if(!last?.saved||results.some(r=>!r?.saved&&r?.reason!=='past'))
+      return text('Événement enregistré. Un rappel n’a pas pu être programmé.','Event saved. A reminder could not be scheduled.');
+    if(!('Notification' in window)||Notification.permission!=='granted')
+      return text('Événement enregistré. Active les rappels sur cet appareil.','Event saved. Enable reminders on this device.');
+    return results.some(r=>r.reason==='past')
+      ?text('Événement enregistré. Le délai de préavis est passé : seul le rappel à l’heure prévue est programmé.','Event saved. Only the on-time reminder could be scheduled.')
+      :text('Événement enregistré et rappel programmé.','Event saved and reminder scheduled.');
+  }
+  window.DicoPetsNotifications={report,enable,schedule,remove,capability,showTest:()=>show({id:'manual-'+Date.now(),title:'Test DicoPets',body:'Les notifications fonctionnent.',url:location.href})};
 })();

@@ -2,7 +2,7 @@
   const db=window.supabase?.createClient('https://mmxdlnfntpufwwkdvgzc.supabase.co','sb_publishable_Pa-DX3nwNTZktbWK46KDQg_IuIy8TZP');
   const $=id=>document.getElementById(id),ALL_REMINDERS=[0,15,30,45,60,120,1440];
   if(!db||!$('calEvents'))return;
-  let user=null;
+  let user=null,revision=0,loadId=0;
   const safe=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
   const status=(message,ok=false)=>{$('calStatus').textContent=message;$('calStatus').className=ok?'status saved':'status'};
   const localDate=()=>{const now=new Date(),offset=now.getTimezoneOffset()*60000;return new Date(now-offset).toISOString().slice(0,10)};
@@ -22,9 +22,11 @@
   }
   function clearReminders(id){reminderIds(id).forEach(reminderId=>window.DicoPetsNotifications?.remove(reminderId))}
   async function loadEvents(){
+    const turn=++loadId;
     if(!user){$('calEvents').innerHTML='<p class="empty">Connecte-toi à ton espace membre pour utiliser ton calendrier privé.</p>';return}
     $('calEvents').innerHTML='<p class="empty">Chargement de tes événements…</p>';
     const today=localDate(),{data,error}=await db.from('dog_calendar_events').select('*').eq('user_id',user.id).gte('event_date',today).order('event_date',{ascending:true}).order('event_time',{ascending:true,nullsFirst:false});
+    if(turn!==loadId)return;
     if(error){$('calEvents').innerHTML='<p class="empty">Impossible de charger les événements. Vérifie ta connexion, puis recharge la page.</p>';return}
     const upcoming=data||[];upcoming.forEach(event=>scheduleEvent(event,{remote:false}));
     if(!upcoming.length){$('calEvents').innerHTML='<p class="empty">Aucun événement à venir.</p>';return}
@@ -33,24 +35,44 @@
   }
   async function deleteEvent(id){
     if(!user||!confirm('Supprimer cet événement de ton calendrier ?'))return;
+    const turn=revision;
     const {error}=await db.from('dog_calendar_events').delete().eq('id',id).eq('user_id',user.id);
+    if(turn!==revision)return;
     if(error)return status('La suppression n’a pas fonctionné. Réessaie.');clearReminders(id);status('Événement supprimé.',true);loadEvents();
   }
   async function saveEvent(){
     if(!user)return status('Connecte-toi d’abord à ton espace membre.');
     const title=$('calTitle').value.trim(),eventDate=$('calDate').value,eventTime=$('calTime').value,reminder=Number($('calReminder').value),language=$('calReminderLanguage').value==='en'?'en':'fr';
     if(!title||!eventDate||!eventTime)return status('Ajoute une date, une heure et un titre pour créer un rappel exact.');
+    if(!(new Date(eventDate+'T'+eventTime).getTime()>Date.now()))return status('Choisis une date et une heure à venir.');
+    const turn=revision;
     const notes=`[[dpr:${ALL_REMINDERS.includes(reminder)?reminder:60}]][[dpl:${language}]]${$('calNotes').value.trim()}`;
     $('calSave').disabled=true;
     const {data,error}=await db.from('dog_calendar_events').insert({user_id:user.id,event_date:eventDate,event_time:eventTime,title,event_type:$('calType').value,notes}).select().single();
-    $('calSave').disabled=false;if(error)return status('Impossible d’enregistrer. Vérifie que le calendrier est activé dans Supabase.');
-    const reminderResults=await scheduleEvent(data);$('calTitle').value='';$('calTime').value='';$('calNotes').value='';$('calReminder').value='60';$('calReminderLanguage').value=document.documentElement.lang.toLowerCase().startsWith('en')?'en':'fr';
-    const remoteFailed=reminderResults?.some(result=>result && !result.saved && result.reason!=='login');
-    status(remoteFailed?'Événement ajouté, mais le rappel distant n’a pas été enregistré. Active les notifications et vérifie Supabase.':'Événement ajouté : le rappel est programmé à l’heure choisie.',!remoteFailed);loadEvents();
+    if(turn!==revision)return;
+    if(error){$('calSave').disabled=false;return status('Enregistrement impossible. Ton texte est conservé.');}
+    const reminderResults=await scheduleEvent(data).catch(()=>[]);
+    if(turn!==revision)return;
+    $('calSave').disabled=false;
+    if($('calTitle').value.trim()===title && $('calTime').value===eventTime && $('calDate').value===eventDate && notes.endsWith(']]'+$('calNotes').value.trim())){
+    $('calTitle').value='';$('calTime').value='';$('calNotes').value='';$('calReminder').value='60';$('calReminderLanguage').value=document.documentElement.lang.toLowerCase().startsWith('en')?'en':'fr';
+    }
+    status(window.DicoPetsNotifications?.report(reminderResults)||'Événement ajouté. Rappels indisponibles.',true);loadEvents();
   }
   $('calDate').value=localDate();$('calReminderLanguage').value=document.documentElement.lang.toLowerCase().startsWith('en')?'en':'fr';$('calSave').onclick=saveEvent;
-  if($('enableNotifications'))$('enableNotifications').onclick=async()=>{const result=await window.DicoPetsNotifications?.enable();$('notificationStatus').textContent=result?.message||'Impossible d’activer les notifications.'};
-  db.auth.getUser().then(({data})=>{user=data.user||null;$('calSave').disabled=!user;loadEvents()});
-  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('calSave').disabled=!user;loadEvents()});
+  function switchAccount(next){
+    if(revision&&user?.id===next?.id)return;
+    revision++;user=next;
+    for(const id of ['calTitle','calTime','calNotes'])$(id).value='';
+    $('calDate').value=localDate();$('calReminder').value='60';$('calType').selectedIndex=0;
+    $('calSave').disabled=!user;status('');
+    if($('notificationStatus'))$('notificationStatus').textContent='';
+    $('calEvents').replaceChildren();
+    const turn=revision;setTimeout(()=>{if(turn===revision)loadEvents()},0);
+  }
+  $('calSave').disabled=true;
+  db.auth.onAuthStateChange((_,session)=>switchAccount(session?.user));
+  db.auth.getSession().then(({data})=>{if(!revision)switchAccount(data.session?.user)});
+  window.addEventListener('pageshow',e=>{if(e.persisted)db.auth.getSession().then(({data})=>switchAccount(data.session?.user))});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)loadEvents()});
 })();

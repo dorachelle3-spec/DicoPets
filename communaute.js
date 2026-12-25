@@ -213,6 +213,11 @@
   async function refresh(account){
     clearTimeout(sdkTimer);
     const turn=++revision;
+    if(user?.id&&user.id!==account?.id){
+      $('breed-form').reset();breedStatus.textContent='';
+      $('poll-form').reset();$('poll-editor').open=false;
+      searchInput.value='';clearTimeout(searchTimer);
+    }
     user=account;
     followed.clear();
     feedback.textContent='';

@@ -5,7 +5,9 @@
   const wall=$('wall'), status=$('wall-status'), form=$('photo-form'), more=$('more-photos');
   let account,db,owner,english,turn=0,limit=8,voted,busy=false,archive=false;
   const t=(fr,en)=>english?en:fr;
-  const error=()=>{status.textContent=t('Action impossible. Vérifie ta connexion puis réessaie.','Unable to complete this action. Check your connection and retry.');};
+  const retry=$('wall-retry');
+  retry.onclick=()=>load();
+  const error=()=>{retry.hidden=false;status.textContent=t('Action impossible. Vérifie ta connexion puis réessaie.','Unable to complete this action. Check your connection and retry.');};
   function button(card,label,action){
     const b=node('button',label);
     b.type='button';
@@ -37,7 +39,7 @@
       else if(!voted)button(body,t('Voter','Vote'),async()=>{
         if(!confirm(t('Voter pour '+photo.nom+' ? Ton vote est définitif.','Vote for '+photo.nom+'? Your vote is final.')))return;
         const {error}=await db.from('dp_votes').insert({photo_id:photo.id});
-        await load();
+        if(!await load())return;
         status.textContent=error?t('Vote non enregistré. Vérifie la semaine et ton vote.','Vote not recorded. Check the week and your vote.'):t('Merci pour ton vote !','Thanks for voting!');
       });
     }
@@ -51,6 +53,7 @@
   async function load(){
     if(!db || $('panel-photos').hidden)return;
     const revision=++turn;
+    retry.hidden=true;
     status.textContent=t('Chargement…','Loading…');
     try{
       const week=check(await db.rpc('dp_semaine'));
@@ -73,6 +76,7 @@
       wall.replaceChildren(...photos.slice(0,limit).map(p=>photoCard(p)));
       more.hidden=photos.length<=limit;
       status.textContent=!photos.length?t('Pas encore de photo.','No photos yet.'):voted&&!archive?t('Ton vote est enregistré.','Your vote is recorded.'):'';
+      return true;
     }catch{if(revision===turn)error();}
   }
   // Export only pixels. Original location and camera metadata stay on the device.
@@ -106,21 +110,28 @@
       catch{status.textContent=t('Choisis une photo JPEG, PNG ou WebP lisible.','Choose a valid JPEG, PNG or WebP.');return;}
       if(uid!==account?.id)return;
       check(await db.from('dp_photos').insert({nom,legende,photo}));
-      form.reset();$('photo-entry').open=false;
-      await load();
+      if(uid!==account?.id)return;
+      form.reset();$('photo-entry').open=false;$('photo-entry').hidden=true;
+      if(!await load())return;
       status.textContent=t('Photo envoyée pour validation.','Photo sent for review.');
     }catch{error();}
     finally{busy=false;submit.disabled=false;}
   };
   more.onclick=()=>{limit+=8;load();};
   $('photo-archive').onclick=()=>{
+    if(busy)return;
     archive=!archive;limit=8;
+    wall.replaceChildren();$('winners').replaceChildren();more.hidden=$('photo-entry').hidden=true;
     $('photo-archive').textContent=archive?t('Cette semaine','This week'):t('Anciennes photos','Past photos');
     load();
   };
   window.clubWall=(client,user,isOwner,en)=>{
     ++turn;
-    if(account?.id!==user?.id)form.reset();
+    if(account?.id!==user?.id){
+      form.reset();$('photo-entry').open=false;
+      archive=false;limit=8;$('photo-archive').textContent=en?'Past photos':'Anciennes photos';
+      status.textContent='';retry.hidden=true;
+    }
     db=client;account=user;owner=isOwner;english=en;
     wall.replaceChildren();$('winners').replaceChildren();
     $('photo-entry').hidden=more.hidden=true;
